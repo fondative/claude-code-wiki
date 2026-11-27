@@ -212,7 +212,7 @@ Track in-progress tasks in a **plan file** in the repo (e.g. `PLAN.md`, read on 
 ---
 
 #### `WARN-005`: Confusing CLAUDE.md with permissions {#warn-005 .warn-title}
-*Origin: official documentation (CLAUDE.md is not enforced); the project backs its instructions with a `deny` ([Methodology — Phase 0](/en/guide/methodology#phase-0-build-the-infrastructure)).*
+*Origin: official documentation (CLAUDE.md is not enforced); the project backs its instructions with a `deny`.*
 
 CLAUDE.md is **context**, not a blocking mechanism.
 
@@ -463,7 +463,7 @@ Starting point for a new project: fill in the brackets, then delete any line Cla
 - [Rules](/en/concepts/rules) — detail tied to an area of the code, loaded only when it matters
 - [Skills](/en/concepts/skills) — where detailed conventions belong
 - [Settings](/en/concepts/settings) — what must be guaranteed rather than asked for
-- [Methodology](/en/guide/methodology) — the pipeline that consumes the PATHS table
+- [Methodology](/) — the pipeline that consumes the PATHS table
 - [Official Documentation — Memory](https://code.claude.com/docs/en/memory)
 - [Best practices — Write an effective CLAUDE.md](https://code.claude.com/docs/en/best-practices#write-an-effective-claude-md)
 

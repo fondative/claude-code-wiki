@@ -78,7 +78,7 @@ Are the extensions specific to ONE project?
 
 [Managed settings](/en/reference/glossary#managed) are not a distribution channel: they **register and enforce** an existing marketplace. Source: [Share your plugin](https://code.claude.com/docs/en/plugins/create#share-the-plugin).
 
-Two more criteria, taken from the [recode plugin's architecture choices](/recode/#choix-d-architecture) (page in French): a plugin is also the right call when the work **spans several repositories** (a `.claude/` belongs to a single repository) or when code repositories **must keep no trace** of the tooling.
+Two more criteria, taken from the [Fonda-Code plugin methodology](/) (formerly recode, page in French): a plugin is also the right call when the work **spans several repositories** (a `.claude/` belongs to a single repository) or when code repositories **must keep no trace** of the tooling.
 
 ---
 
@@ -216,15 +216,15 @@ The marketplace is only registered after each contributor accepts the folder's [
 ### In the team
 
 ::: info In our project
-Two approaches coexist in the team. The modernisation project (this repository) **is not a plugin**: its configuration lives in `.claude/`. The [recode plugin](/recode/) (pages in French), documented in this wiki, packages another piece of the team's tooling. The facts below come from the project's `.claude/` and CLAUDE.md on one side, and from the [recode plugin](/recode/) pages on the other.
+Two approaches coexist in the team. The modernisation project (this repository) **is not a plugin**: its configuration lives in `.claude/`. The [Fonda-Code plugin](/) (formerly recode) (pages in French), documented in this wiki, packages another piece of the team's tooling. The facts below come from the project's `.claude/` and CLAUDE.md on one side, and from the [recode plugin](/) pages on the other.
 
 | Aspect | Modernisation project (`.claude/`) | recode plugin |
 |--------|------------------------------------|---------------|
 | Form | `.claude/` committed in the project repository | Claude Code plugin, "a single package, installed and updated in one place" |
-| Content | 11 agents, 12 skills, 8 commands, 7 rules | 9 skills across 4 workflows (Development, Migration, Delivery, Documentation) |
+| Content | 11 agents, 12 skills, 8 commands, 7 rules | 12 skills across 5 workflows (Development, Migration, Delivery, Quality, Documentation), 3 subagents, hooks |
 | Reach | One repository (legacy, target backend and frontend as subfolders) | A workspace spanning several repositories (source, targets) |
 | Paths | PATHS section of CLAUDE.md (+ real paths in `settings.json`) | Declared by each skill; per-workspace configuration, stored outside the repositories, suggested on first use then confirmed once |
-| Chaining | `/mod-migrate-feature` launcher skill: specs → planning → implementation → conformity | Each skill invoked explicitly, one by one; human validation at every step |
+| Chaining | `/mod-migrate-feature` launcher skill: specs → planning → implementation → conformity | Each skill invoked explicitly, one by one; human validation at every step (only the tracking wiki and the first conformity analysis start on their own, via hooks) |
 | Invocation | `/mod-migrate-feature <name>`, `/dev:commit` | `/recode:explore-need`, `/recode:analyze-app`… |
 | Traces in code repositories | `.claude/` and CLAUDE.md in the repository | None |
 
@@ -245,7 +245,7 @@ Details and sources: [official documentation — Plugins reference](https://code
 → Pitfalls from every building block, sorted by severity: [Pitfall catalog](/en/guide/warns).
 
 #### `WARN-001` : Copying the same `.claude/` into every project {#warn-001 .warn-title}
-*Origin: the team's design choice, motivation of the recode plugin ("instead of copies of `.claude/` that drift apart from one project to the next", [Architecture choices](/recode/#choix-d-architecture), in French).*
+*Origin: the team's design choice, motivation of the recode plugin ("instead of copies of `.claude/` that drift apart from one project to the next", [Fonda-Code methodology](/), in French).*
 
 Tooling meant for several projects, copied into each one's `.claude/`, evolves differently in every copy.
 
@@ -401,7 +401,7 @@ devops-plugin/
 
 ## Going further
 
-- [recode plugin](/recode/) — the team's plugin: principles, workflows and architecture choices (in French)
+- [Fonda-Code plugin](/) — the team’s plugin (formerly recode): principles, steps and guardrails (in French)
 - [Skills](/en/concepts/skills) — the main component of a plugin
 - [Hooks](/en/concepts/hooks) and [MCP](/en/concepts/mcp) — to audit before installing a third-party plugin
 - [Official documentation — Plugins](https://code.claude.com/docs/en/plugins) · [Manifest (plugins reference)](https://code.claude.com/docs/en/plugins-reference) · [`claude plugin` commands](https://code.claude.com/docs/en/plugins/cli-reference)

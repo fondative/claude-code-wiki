@@ -4,9 +4,6 @@
 Where Claude Code looks for its configuration, in **any project**: the files and folders it recognises, what they contain, what is versioned or not, and how to check what Claude has loaded. If building blocks (rules, skills, agents…) are still new to you, read [Philosophy & Vision](/en/introduction/) first.
 :::
 
-::: info This page is generic
-For the complete example of a real project (11 agents, 12 skills, 7 rules), see [.claude/ Project Structure](/en/examples/project-structure) in the User Manual.
-:::
 
 ## Two locations: the project and your personal folder
 
@@ -59,7 +56,7 @@ None of these is mandatory: Claude Code works with no configuration. You add a b
 | `.mcp.json` | The project's MCP servers (Claude asks for your approval on first use) | At startup | [MCP](/en/concepts/mcp) |
 
 ::: warning `commands/`: former format
-Files in `commands/` still work, but new ones are written as **skills**, which offer more options. A subfolder becomes a prefix separated by `:`: `commands/dev/commit.md` is invoked with `/dev:commit`. → [Migrate commands → skills](/en/examples/project-structure#project-commands)
+Files in `commands/` still work, but new ones are written as **skills**, which offer more options. A subfolder becomes a prefix separated by `:`: `commands/dev/commit.md` is invoked with `/dev:commit`. → [Migrate commands → skills](/en/concepts/commands#when-to-migrate-to-skill)
 :::
 
 **Hooks** have no dedicated folder: they are declared in the `hooks` section of `settings.json` (the scripts they call can live anywhere, for example `.claude/hooks/`). **Plugins** are installed with `/plugin` and bring their own skills, agents, hooks and MCP servers. → [Hooks](/en/concepts/hooks) · [Plugins](/en/concepts/plugins)
@@ -106,7 +103,6 @@ Avoid naming a skill after a built-in command (`/code-review`, `/init`…): your
 
 ## Resources
 
-- [.claude/ Project Structure](/en/examples/project-structure) — the complete example of the modernisation project
 - [Philosophy & Vision](/en/introduction/) — building blocks and their priority rules
 - [Official documentation — Memory and CLAUDE.md](https://code.claude.com/docs/en/memory)
 - [Official documentation — Settings](https://code.claude.com/docs/en/settings)

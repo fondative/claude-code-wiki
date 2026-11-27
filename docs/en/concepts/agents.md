@@ -314,7 +314,7 @@ Which pattern to choose? One question decides:
 | The result must be checked before moving on | **[LLM-as-Judge](/en/reference/glossary#llm-as-judge)** |
 | Dozens of items, or an orchestration to replay identically | **[Workflow](/en/concepts/which-mechanism#agent-or-workflow)** (script) |
 
-<span class="chez-nous">In our project</span> the pipeline combines all of them: sequential analysis, parallel specs (BATCH MODE), sequential migration per feature, then LLM-as-Judge — details in the [Methodology](/en/guide/methodology).
+<span class="chez-nous">In our project</span> the pipeline combines all of them: sequential analysis, parallel specs (BATCH MODE), sequential migration per feature, then LLM-as-Judge — details in the [Methodology](/).
 
 ::: danger Orchestration pitfalls
 - **Parallelizing dependent tasks**: a frontend planner launched alongside the backend reads an incomplete `openapi.yaml`.
@@ -570,7 +570,6 @@ Do not change the code under test; report any bug found instead of fixing it.
 
 ## Going further
 
-- [Parallelism and sequence](/en/examples/pipeline#parallelism-and-sequence) — drive agents that run while you work
 - [Workflows](/en/concepts/which-mechanism#agent-or-workflow) — orchestrate dozens of agents with a deterministic script
 - [Model configuration](https://code.claude.com/docs/en/model-config) — choosing model and effort (official docs)
 - <span class="chez-nous">In our project</span> skill `claude-code-parallel-agents` — the complete method for running agents in parallel

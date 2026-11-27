@@ -131,7 +131,7 @@ Same pitfall as for permissions, detailed in [Settings — WARN-003](/en/concept
 ---
 
 #### `WARN-002`: Rule without settings enforcement {#warn-002 .warn-title}
-*Origin: experienced on this project ([Methodology — Phase 0](/en/guide/methodology#phase-0-build-the-infrastructure): "A rule alone can be bypassed"); the legacy code was first protected by the rule alone, before a `settings.json` was added.*
+*Origin: experienced on this project ("A rule alone can be bypassed"); the legacy code was first protected by the rule alone, before a `settings.json` was added.*
 
 A "read only" rule is only text: it doesn't prevent Claude from writing. The block comes from an `Edit(/php-legacy/**)` `deny` in `settings.json` — full example in [Settings — WARN-002](/en/concepts/settings#warn-002), same pitfall on the CLAUDE.md side in [CLAUDE.md — WARN-005](/en/concepts/claude-md#warn-005).
 
@@ -349,7 +349,6 @@ paths:
 - [CLAUDE.md](/en/concepts/claude-md) — what applies to the whole project, every session
 - [Skills](/en/concepts/skills) — the detail rules point to
 - [Settings](/en/concepts/settings) — the `deny` that makes a prohibition effective
-- [Methodology — Phase 0](/en/guide/methodology#phase-0-build-the-infrastructure) — where the "rule + deny" principle comes from
 - [Official Documentation — Memory (rules)](https://code.claude.com/docs/en/memory#path-specific-rules)
 
 ---

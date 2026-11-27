@@ -1,129 +1,197 @@
-# Catalogue des pièges
+---
+layout: page
+title: "Catalogue des pièges"
+description: "Les 54 erreurs fréquentes (WARN) des pages Concepts, classées par gravité, avec leur origine et la page qui les détaille."
+---
 
-::: tip Page générée
-Cette page rassemble les **54 erreurs fréquentes** (WARN) décrites dans les pages [Concepts](/concepts/claude-md). Chaque ligne renvoie au WARN complet, avec le problème, la solution et la source. Elle est générée par `scripts/generate-warn-catalog.mjs` : pour la modifier, modifier le WARN dans sa page.
-:::
+<script setup>
+import { withBase } from 'vitepress'
+</script>
 
-## Comment lire ce catalogue
-
-| Gravité | Signifie | Nombre |
-|---------|----------|--------|
-| <Icone nom="shield" /> Sécurité | une protection qui ne protège pas, un secret exposé, une action destructrice possible | 15 |
-| <Icone nom="wrench" /> Fiabilité | un comportement différent de celui attendu, souvent sans message d'erreur | 21 |
-| <Icone nom="coins" /> Coût & contexte | des tokens, du contexte ou du temps dépensés pour rien | 9 |
-| <Icone nom="puzzle" /> Maintenabilité | une configuration qui diverge ou devient difficile à faire évoluer | 9 |
-
-**Origine** : <Icone nom="flask" /> constaté sur le projet de modernisation (audit, historique git, méthodologie) · <Icone nom="ruler" /> règle du projet · <Icone nom="book" /> documentation officielle · <Icone nom="compass" /> bonne pratique générale.
-
-## Sécurité {#securite .sev-s}
-
-| Piège | Brique | Origine |
-|-------|--------|---------|
-| [CLAUDE.md · WARN-005 · Confondre CLAUDE.md et permissions](/concepts/claude-md#warn-005) | CLAUDE.md | <Icone nom="book" /> Doc officielle |
-| [Settings · WARN-001 · Permissions trop larges](/concepts/settings#warn-001) | Settings | <Icone nom="book" /> Doc officielle |
-| [Settings · WARN-002 · Oubli du deny en écriture](/concepts/settings#warn-002) | Settings | <Icone nom="flask" /> Constaté sur le projet |
-| [Settings · WARN-003 · Glob `*` vs `**`](/concepts/settings#warn-003) | Settings | <Icone nom="compass" /> Bonne pratique |
-| [Settings · WARN-004 · MCP sans permissions](/concepts/settings#warn-004) | Settings | <Icone nom="book" /> Doc officielle |
-| [Settings · WARN-006 · Règles de chemin `Write(…)` : une protection fantôme](/concepts/settings#warn-006) | Settings | <Icone nom="flask" /> Constaté sur le projet |
-| [Settings · WARN-007 · `"Read"` nu en `allow`](/concepts/settings#warn-007) | Settings | <Icone nom="flask" /> Constaté sur le projet |
-| [Settings · WARN-008 · Sortir `docker compose *` du sandbox](/concepts/settings#warn-008) | Settings | <Icone nom="book" /> Doc officielle |
-| [Rules · WARN-002 · Rule sans renfort settings](/concepts/rules#warn-002) | Rules | <Icone nom="flask" /> Constaté sur le projet |
-| [Agents · WARN-002 · Trop d'outils](/concepts/agents#warn-002) | Agents | <Icone nom="ruler" /> Règle du projet |
-| [Hooks · WARN-007 · Chercher une injection de prompt en `PreToolUse`](/concepts/hooks#warn-007) | Hooks | <Icone nom="book" /> Doc officielle |
-| [Hooks · WARN-008 · Lancer `claude -p` en CI sans choisir entre `--bare` et la configuration du dépôt](/concepts/hooks#warn-008) | Hooks | <Icone nom="book" /> Doc officielle |
-| [MCP · WARN-001 · Token hardcodé](/concepts/mcp#warn-001) | MCP | <Icone nom="compass" /> Bonne pratique |
-| [MCP · WARN-002 · Pas de deny pour les actions destructrices](/concepts/mcp#warn-002) | MCP | <Icone nom="compass" /> Bonne pratique |
-| [MCP · WARN-003 · Serveur de source inconnue](/concepts/mcp#warn-003) | MCP | <Icone nom="book" /> Doc officielle |
-
-## Fiabilité {#fiabilite .sev-f}
-
-| Piège | Brique | Origine |
-|-------|--------|---------|
-| [Rules · WARN-001 · Glob `*` vs `**`](/concepts/rules#warn-001) | Rules | <Icone nom="compass" /> Bonne pratique |
-| [Rules · WARN-005 · Path obsolète](/concepts/rules#warn-005) | Rules | <Icone nom="flask" /> Constaté sur le projet |
-| [Skills · WARN-002 · Description vague ou manquante](/concepts/skills#warn-002) | Skills | <Icone nom="book" /> Doc officielle |
-| [Skills · WARN-003 · Launcher sans protection](/concepts/skills#warn-003) | Skills | <Icone nom="book" /> Doc officielle |
-| [Skills · WARN-006 · Conventions écrites dans le prompt d'un agent](/concepts/skills#warn-006) | Skills | <Icone nom="flask" /> Constaté sur le projet |
-| [Agents · WARN-004 · Pas de checkpoint](/concepts/agents#warn-004) | Agents | <Icone nom="ruler" /> Règle du projet |
-| [Agents · WARN-005 · Agents parallèles qui écrivent le même fichier](/concepts/agents#warn-005) | Agents | <Icone nom="flask" /> Constaté sur le projet |
-| [Agents · WARN-006 · `maxTurns` sous-dimensionné](/concepts/agents#warn-006) | Agents | <Icone nom="flask" /> Constaté sur le projet |
-| [Hooks · WARN-001 · Oubli du exit 0](/concepts/hooks#warn-001) | Hooks | <Icone nom="book" /> Doc officielle |
-| [Hooks · WARN-003 · Script non exécutable](/concepts/hooks#warn-003) | Hooks | <Icone nom="compass" /> Bonne pratique |
-| [Hooks · WARN-005 · Mixer exit code et JSON](/concepts/hooks#warn-005) | Hooks | <Icone nom="book" /> Doc officielle |
-| [Hooks · WARN-006 · `\|` non échappé dans un motif `grep -E`](/concepts/hooks#warn-006) | Hooks | <Icone nom="flask" /> Constaté sur le projet |
-| [MCP · WARN-004 · Token expiré](/concepts/mcp#warn-004) | MCP | <Icone nom="compass" /> Bonne pratique |
-| [Plugins · WARN-002 · Composants rangés dans `.claude-plugin/` ou au mauvais endroit](/concepts/plugins#warn-002) | Plugins | <Icone nom="flask" /> Constaté sur le projet |
-| [Commands · WARN-001 · Command et Skill avec le même nom](/concepts/commands#warn-001) | Commands | <Icone nom="book" /> Doc officielle |
-| [Commands · WARN-002 · Oubli des flags Docker (convention de ce projet)](/concepts/commands#warn-002) | Commands | <Icone nom="ruler" /> Règle du projet |
-| [Commands · WARN-003 · Command sans description](/concepts/commands#warn-003) | Commands | <Icone nom="book" /> Doc officielle |
-| [Commands · WARN-005 · Dépendances cachées](/concepts/commands#warn-005) | Commands | <Icone nom="compass" /> Bonne pratique |
-| [Commands · WARN-006 · `name:` dans un command](/concepts/commands#warn-006) | Commands | <Icone nom="flask" /> Constaté sur le projet |
-| [Commands · WARN-007 · Vérifications réservées à l'utilisateur](/concepts/commands#warn-007) | Commands | <Icone nom="flask" /> Constaté sur le projet |
-| [Commands · WARN-008 · Documenter une invocation qui n'existe pas](/concepts/commands#warn-008) | Commands | <Icone nom="flask" /> Constaté sur le projet |
-
-## Coût & contexte {#cout-contexte .sev-c}
-
-| Piège | Brique | Origine |
-|-------|--------|---------|
-| [CLAUDE.md · WARN-001 · Fichier trop long / monolithique](/concepts/claude-md#warn-001) | CLAUDE.md | <Icone nom="book" /> Doc officielle |
-| [CLAUDE.md · WARN-006 · Croire qu'un import `@` allège le contexte](/concepts/claude-md#warn-006) | CLAUDE.md | <Icone nom="flask" /> Constaté sur le projet |
-| [Rules · WARN-003 · Rule trop longue](/concepts/rules#warn-003) | Rules | <Icone nom="flask" /> Constaté sur le projet |
-| [Rules · WARN-004 · Glob `**` seul](/concepts/rules#warn-004) | Rules | <Icone nom="compass" /> Bonne pratique |
-| [Skills · WARN-001 · Skill trop longue](/concepts/skills#warn-001) | Skills | <Icone nom="book" /> Doc officielle |
-| [Skills · WARN-005 · Budget de contexte dépassé](/concepts/skills#warn-005) | Skills | <Icone nom="book" /> Doc officielle |
-| [Agents · WARN-003 · Opus partout](/concepts/agents#warn-003) | Agents | <Icone nom="flask" /> Constaté sur le projet |
-| [Hooks · WARN-002 · Hook trop lent](/concepts/hooks#warn-002) | Hooks | <Icone nom="compass" /> Bonne pratique |
-| [Hooks · WARN-004 · Matcher trop large](/concepts/hooks#warn-004) | Hooks | <Icone nom="compass" /> Bonne pratique |
-
-## Maintenabilité {#maintenabilite .sev-m}
-
-| Piège | Brique | Origine |
-|-------|--------|---------|
-| [CLAUDE.md · WARN-002 · Chemins hardcodés dans les agents](/concepts/claude-md#warn-002) | CLAUDE.md | <Icone nom="flask" /> Constaté sur le projet |
-| [CLAUDE.md · WARN-003 · Conventions dupliquées](/concepts/claude-md#warn-003) | CLAUDE.md | <Icone nom="flask" /> Constaté sur le projet |
-| [CLAUDE.md · WARN-004 · Instructions temporaires](/concepts/claude-md#warn-004) | CLAUDE.md | <Icone nom="book" /> Doc officielle |
-| [Settings · WARN-005 · Settings projet pour des préférences personnelles](/concepts/settings#warn-005) | Settings | <Icone nom="book" /> Doc officielle |
-| [Skills · WARN-004 · Duplication skill / rule](/concepts/skills#warn-004) | Skills | <Icone nom="ruler" /> Règle du projet |
-| [Agents · WARN-001 · Agent fourre-tout](/concepts/agents#warn-001) | Agents | <Icone nom="book" /> Doc officielle |
-| [MCP · WARN-005 · Oublier --scope pour le partage équipe](/concepts/mcp#warn-005) | MCP | <Icone nom="book" /> Doc officielle |
-| [Plugins · WARN-001 · Recopier le même `.claude/` dans chaque projet](/concepts/plugins#warn-001) | Plugins | <Icone nom="ruler" /> Règle du projet |
-| [Commands · WARN-004 · Logique trop complexe](/concepts/commands#warn-004) | Commands | <Icone nom="compass" /> Bonne pratique |
-
-## Les pièges constatés sur le projet
-
-Les pièges qui se sont réellement produits sur le projet de modernisation ou dans ce wiki : ce sont ceux qui ont le plus de chances de vous arriver.
-
-| Piège | Brique | Origine |
-|-------|--------|---------|
-| [CLAUDE.md · WARN-002 · Chemins hardcodés dans les agents](/concepts/claude-md#warn-002) | CLAUDE.md | <Icone nom="flask" /> Constaté sur le projet |
-| [CLAUDE.md · WARN-003 · Conventions dupliquées](/concepts/claude-md#warn-003) | CLAUDE.md | <Icone nom="flask" /> Constaté sur le projet |
-| [CLAUDE.md · WARN-006 · Croire qu'un import `@` allège le contexte](/concepts/claude-md#warn-006) | CLAUDE.md | <Icone nom="flask" /> Constaté sur le projet |
-| [Settings · WARN-002 · Oubli du deny en écriture](/concepts/settings#warn-002) | Settings | <Icone nom="flask" /> Constaté sur le projet |
-| [Settings · WARN-006 · Règles de chemin `Write(…)` : une protection fantôme](/concepts/settings#warn-006) | Settings | <Icone nom="flask" /> Constaté sur le projet |
-| [Settings · WARN-007 · `"Read"` nu en `allow`](/concepts/settings#warn-007) | Settings | <Icone nom="flask" /> Constaté sur le projet |
-| [Rules · WARN-002 · Rule sans renfort settings](/concepts/rules#warn-002) | Rules | <Icone nom="flask" /> Constaté sur le projet |
-| [Rules · WARN-003 · Rule trop longue](/concepts/rules#warn-003) | Rules | <Icone nom="flask" /> Constaté sur le projet |
-| [Rules · WARN-005 · Path obsolète](/concepts/rules#warn-005) | Rules | <Icone nom="flask" /> Constaté sur le projet |
-| [Skills · WARN-006 · Conventions écrites dans le prompt d'un agent](/concepts/skills#warn-006) | Skills | <Icone nom="flask" /> Constaté sur le projet |
-| [Agents · WARN-003 · Opus partout](/concepts/agents#warn-003) | Agents | <Icone nom="flask" /> Constaté sur le projet |
-| [Agents · WARN-005 · Agents parallèles qui écrivent le même fichier](/concepts/agents#warn-005) | Agents | <Icone nom="flask" /> Constaté sur le projet |
-| [Agents · WARN-006 · `maxTurns` sous-dimensionné](/concepts/agents#warn-006) | Agents | <Icone nom="flask" /> Constaté sur le projet |
-| [Hooks · WARN-006 · `\|` non échappé dans un motif `grep -E`](/concepts/hooks#warn-006) | Hooks | <Icone nom="flask" /> Constaté sur le projet |
-| [Plugins · WARN-002 · Composants rangés dans `.claude-plugin/` ou au mauvais endroit](/concepts/plugins#warn-002) | Plugins | <Icone nom="flask" /> Constaté sur le projet |
-| [Commands · WARN-006 · `name:` dans un command](/concepts/commands#warn-006) | Commands | <Icone nom="flask" /> Constaté sur le projet |
-| [Commands · WARN-007 · Vérifications réservées à l'utilisateur](/concepts/commands#warn-007) | Commands | <Icone nom="flask" /> Constaté sur le projet |
-| [Commands · WARN-008 · Documenter une invocation qui n'existe pas](/concepts/commands#warn-008) | Commands | <Icone nom="flask" /> Constaté sur le projet |
-
-## Par brique
-
-| Brique | <Icone nom="shield" /> | <Icone nom="wrench" /> | <Icone nom="coins" /> | <Icone nom="puzzle" /> | Total |
-|--------|----|----|----|----|-------|
-| [CLAUDE.md](/concepts/claude-md) | 1 | · | 2 | 3 | 6 |
-| [Settings](/concepts/settings) | 7 | · | · | 1 | 8 |
-| [Rules](/concepts/rules) | 1 | 2 | 2 | · | 5 |
-| [Skills](/concepts/skills) | · | 3 | 2 | 1 | 6 |
-| [Agents](/concepts/agents) | 1 | 3 | 1 | 1 | 6 |
-| [Hooks](/concepts/hooks) | 2 | 4 | 2 | · | 8 |
-| [MCP](/concepts/mcp) | 3 | 1 | · | 1 | 5 |
-| [Plugins](/concepts/plugins) | · | 1 | · | 1 | 2 |
-| [Commands](/concepts/commands) | · | 7 | · | 1 | 8 |
+<!-- Page générée par scripts/generate-warn-catalog.mjs, au format de la planche validée « 8.3 · Catalogue des pièges » : pour la modifier, modifier le WARN dans sa page Concepts. -->
+<div class="fcx">
+<div class="fc th-light">
+<div class="body doc cx3">
+<main class="ct">
+<div class="crow"><p class="crumb"><a :href="withBase('/guide/getting-started')">Bonnes pratiques</a><span aria-hidden="true">›</span><span>Catalogue des pièges</span></p><span class="pg"><a class="pg-a" :href="withBase('/guide/best-practices')" aria-label="Page précédente : Règles d&#x27;or">‹</a><b>3 / 3</b><span class="pg-a off" aria-hidden="true">›</span></span></div>
+<header class="dh">
+<span class="chip"><i aria-hidden="true"></i>Bonnes pratiques · 5 minutes · 54 pièges classés par gravité</span>
+<h1 id="top">Catalogue des pièges<a class="header-anchor" href="#top" aria-hidden="true">#</a></h1>
+<p class="lead">Les <b>54 erreurs fréquentes</b> (WARN) décrites dans les pages <a :href="withBase('/concepts/claude-md')">Concepts</a>, classées par gravité. Chaque ligne renvoie au WARN complet, avec le problème, la solution et la source. <b>Page générée</b> par <code>scripts/generate-warn-catalog.mjs</code> : pour la modifier, modifier le WARN dans sa page.</p>
+<div class="retain">
+<p class="retain-h">À retenir</p>
+<ol>
+<li><b>Commencez par la sécurité</b> : 15 pièges où une protection ne protège pas ; Settings en concentre 7.</li>
+<li><b>Lisez d'abord les 18 pièges constatés</b> : ils se sont réellement produits sur le projet de modernisation ou dans ce wiki.</li>
+<li><b>Corrigez à la source</b> : chaque ligne mène au WARN complet ; ce catalogue se régénère depuis les pages Concepts.</li>
+</ol>
+</div>
+</header>
+<h2 id="comment-lire-ce-catalogue">Comment lire ce catalogue<a class="header-anchor" href="#comment-lire-ce-catalogue" aria-hidden="true">#</a></h2>
+<div class="blk">
+<p>Quatre gravités, de la plus urgente à la plus diffuse : chaque carte mène à sa liste.</p>
+<div class="wc-sv">
+<a class="wc-sc wc-s" href="#securite"><span class="wc-sc-h"><span class="wc-sc-i"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></span><span class="wc-sc-n">15</span></span><b>Sécurité</b><span>une protection qui ne protège pas, un secret exposé, une action destructrice possible</span></a>
+<a class="wc-sc wc-f" href="#fiabilite"><span class="wc-sc-h"><span class="wc-sc-i"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span><span class="wc-sc-n">21</span></span><b>Fiabilité</b><span>un comportement différent de celui attendu, souvent sans message d'erreur</span></a>
+<a class="wc-sc wc-c" href="#cout-contexte"><span class="wc-sc-h"><span class="wc-sc-i"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18"></path><path d="M7 6h1v4"></path><path d="m16.71 13.88.7.71-2.82 2.82"></path></svg></span><span class="wc-sc-n">9</span></span><b>Coût &amp; contexte</b><span>des tokens, du contexte ou du temps dépensés pour rien</span></a>
+<a class="wc-sc wc-m" href="#maintenabilite"><span class="wc-sc-h"><span class="wc-sc-i"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.47 2.5 2.5 0 1 1 3.01 3.01 1 1 0 0 0-.47 1.68l1.68 1.68a2.4 2.4 0 0 1 0 3.42l-1.68 1.68a1 1 0 0 1-1.68-.47 2.5 2.5 0 1 0-3.01 3.01 1 1 0 0 1 .47 1.68l-1.68 1.68a2.4 2.4 0 0 1-3.42 0l-1.68-1.68a1 1 0 0 0-1.68.47 2.5 2.5 0 1 1-3.01-3.01 1 1 0 0 0 .47-1.68l-1.68-1.68a2.4 2.4 0 0 1 0-3.42l1.68-1.68a1 1 0 0 1 1.68.47 2.5 2.5 0 1 0 3.01-3.01 1 1 0 0 1-.47-1.68l1.68-1.68a2.4 2.4 0 0 1 3.42 0z"></path></svg></span><span class="wc-sc-n">9</span></span><b>Maintenabilité</b><span>une configuration qui diverge ou devient difficile à faire évoluer</span></a>
+</div>
+<h3 id="origine">Origine de chaque piège<a class="header-anchor" href="#origine" aria-hidden="true">#</a></h3>
+<div class="wc-og">
+<a class="wc-oc" href="#les-pieges-constates-sur-le-projet"><span class="wc-oc-h"><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span><span class="wc-oc-n">18</span></span><span>constaté sur le projet de modernisation (audit, historique git, méthodologie)</span></a>
+<div class="wc-oc"><span class="wc-oc-h"><span class="wc-o wc-o-reg"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>Règle du projet</span><span class="wc-oc-n">5</span></span><span>règle du projet</span></div>
+<div class="wc-oc"><span class="wc-oc-h"><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span><span class="wc-oc-n">20</span></span><span>documentation officielle</span></div>
+<div class="wc-oc"><span class="wc-oc-h"><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span><span class="wc-oc-n">11</span></span><span>bonne pratique générale</span></div>
+</div>
+<p class="src-note">Un piège qui s'est produit sur le projet est classé « constaté » même si la documentation le décrit aussi ; sinon, c'est la première source citée dans sa ligne « Origine » qui compte. La pastille devant chaque brique indique sa famille : <span class="wc-b wc-ctx">Contexte</span>, <span class="wc-b wc-ctl">Contrôle</span>, <span class="wc-b wc-ext">Extension</span>, <span class="wc-b wc-old">Ancien format</span>.</p>
+</div>
+<h2 id="securite" class="wc-h wc-s"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Sécurité<a class="header-anchor" href="#securite" aria-hidden="true">#</a></h2>
+<div class="blk">
+<p class="wc-sub"><b>15 pièges</b> · une protection qui ne protège pas, un secret exposé, une action destructrice possible.</p>
+<div class="wc-ls wc-s">
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-005')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-005</span><span class="wc-t">Confondre <code>CLAUDE.md</code> et permissions</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-001')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-001</span><span class="wc-t">Permissions trop larges</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-002')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-002</span><span class="wc-t">Oubli du deny en écriture</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-003')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-003</span><span class="wc-t">Glob <code>*</code> vs <code>**</code></span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-004')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-004</span><span class="wc-t">MCP sans permissions</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-006')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-006</span><span class="wc-t">Règles de chemin <code>Write(…)</code> : une protection fantôme</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-007')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-007</span><span class="wc-t"><code>"Read"</code> nu en <code>allow</code></span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-008')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-008</span><span class="wc-t">Sortir <code class="w">docker compose *</code> du sandbox</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/rules#warn-002')"><span class="wc-b wc-ctx">Rules</span><span class="wc-id">WARN-002</span><span class="wc-t">Rule sans renfort settings</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-002')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-002</span><span class="wc-t">Trop d'outils</span><span class="wc-o wc-o-reg"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>Règle du projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-007')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-007</span><span class="wc-t">Chercher une injection de prompt en <code>PreToolUse</code></span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-008')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-008</span><span class="wc-t">Lancer <code class="w">claude -p</code> en CI sans choisir entre <code>--bare</code> et la configuration du dépôt</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/mcp#warn-001')"><span class="wc-b wc-ext">MCP</span><span class="wc-id">WARN-001</span><span class="wc-t">Token hardcodé</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/mcp#warn-002')"><span class="wc-b wc-ext">MCP</span><span class="wc-id">WARN-002</span><span class="wc-t">Pas de deny pour les actions destructrices</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/mcp#warn-003')"><span class="wc-b wc-ext">MCP</span><span class="wc-id">WARN-003</span><span class="wc-t">Serveur de source inconnue</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+</div>
+</div>
+<h2 id="fiabilite" class="wc-h wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité<a class="header-anchor" href="#fiabilite" aria-hidden="true">#</a></h2>
+<div class="blk">
+<p class="wc-sub"><b>21 pièges</b> · un comportement différent de celui attendu, souvent sans message d'erreur.</p>
+<div class="wc-ls wc-f">
+<a class="wc-r" :href="withBase('/concepts/rules#warn-001')"><span class="wc-b wc-ctx">Rules</span><span class="wc-id">WARN-001</span><span class="wc-t">Glob <code>*</code> vs <code>**</code></span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/rules#warn-005')"><span class="wc-b wc-ctx">Rules</span><span class="wc-id">WARN-005</span><span class="wc-t">Path obsolète</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/skills#warn-002')"><span class="wc-b wc-ctx">Skills</span><span class="wc-id">WARN-002</span><span class="wc-t">Description vague ou manquante</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/skills#warn-003')"><span class="wc-b wc-ctx">Skills</span><span class="wc-id">WARN-003</span><span class="wc-t">Launcher sans protection</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/skills#warn-006')"><span class="wc-b wc-ctx">Skills</span><span class="wc-id">WARN-006</span><span class="wc-t">Conventions écrites dans le prompt d'un agent</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-004')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-004</span><span class="wc-t">Pas de checkpoint</span><span class="wc-o wc-o-reg"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>Règle du projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-005')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-005</span><span class="wc-t">Agents parallèles qui écrivent le même fichier</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-006')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-006</span><span class="wc-t"><code>maxTurns</code> sous-dimensionné</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-001')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-001</span><span class="wc-t">Oubli du exit 0</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-003')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-003</span><span class="wc-t">Script non exécutable</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-005')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-005</span><span class="wc-t">Mixer exit code et JSON</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-006')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-006</span><span class="wc-t"><code>|</code> non échappé dans un motif <code class="w">grep -E</code></span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/mcp#warn-004')"><span class="wc-b wc-ext">MCP</span><span class="wc-id">WARN-004</span><span class="wc-t">Token expiré</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/plugins#warn-002')"><span class="wc-b wc-ext">Plugins</span><span class="wc-id">WARN-002</span><span class="wc-t">Composants rangés dans <code>.claude-plugin/</code> ou au mauvais endroit</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-001')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-001</span><span class="wc-t">Command et Skill avec le même nom</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-002')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-002</span><span class="wc-t">Oubli des flags Docker (convention de ce projet)</span><span class="wc-o wc-o-reg"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>Règle du projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-003')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-003</span><span class="wc-t">Command sans description</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-005')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-005</span><span class="wc-t">Dépendances cachées</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-006')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-006</span><span class="wc-t"><code>name:</code> dans un command</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-007')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-007</span><span class="wc-t">Vérifications réservées à l'utilisateur</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-008')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-008</span><span class="wc-t">Documenter une invocation qui n'existe pas</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+</div>
+</div>
+<h2 id="cout-contexte" class="wc-h wc-c"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18"></path><path d="M7 6h1v4"></path><path d="m16.71 13.88.7.71-2.82 2.82"></path></svg>Coût &amp; contexte<a class="header-anchor" href="#cout-contexte" aria-hidden="true">#</a></h2>
+<div class="blk">
+<p class="wc-sub"><b>9 pièges</b> · des tokens, du contexte ou du temps dépensés pour rien.</p>
+<div class="wc-ls wc-c">
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-001')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-001</span><span class="wc-t">Fichier trop long ou monolithique</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-006')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-006</span><span class="wc-t">Croire qu'un import <code>@</code> allège le contexte</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/rules#warn-003')"><span class="wc-b wc-ctx">Rules</span><span class="wc-id">WARN-003</span><span class="wc-t">Rule trop longue</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/rules#warn-004')"><span class="wc-b wc-ctx">Rules</span><span class="wc-id">WARN-004</span><span class="wc-t">Glob <code>**</code> seul</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/skills#warn-001')"><span class="wc-b wc-ctx">Skills</span><span class="wc-id">WARN-001</span><span class="wc-t">Skill trop longue</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/skills#warn-005')"><span class="wc-b wc-ctx">Skills</span><span class="wc-id">WARN-005</span><span class="wc-t">Budget de contexte dépassé</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-003')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-003</span><span class="wc-t">Opus partout</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-002')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-002</span><span class="wc-t">Hook trop lent</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-004')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-004</span><span class="wc-t">Matcher trop large</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+</div>
+</div>
+<h2 id="maintenabilite" class="wc-h wc-m"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.47 2.5 2.5 0 1 1 3.01 3.01 1 1 0 0 0-.47 1.68l1.68 1.68a2.4 2.4 0 0 1 0 3.42l-1.68 1.68a1 1 0 0 1-1.68-.47 2.5 2.5 0 1 0-3.01 3.01 1 1 0 0 1 .47 1.68l-1.68 1.68a2.4 2.4 0 0 1-3.42 0l-1.68-1.68a1 1 0 0 0-1.68.47 2.5 2.5 0 1 1-3.01-3.01 1 1 0 0 0 .47-1.68l-1.68-1.68a2.4 2.4 0 0 1 0-3.42l1.68-1.68a1 1 0 0 1 1.68.47 2.5 2.5 0 1 0 3.01-3.01 1 1 0 0 1-.47-1.68l1.68-1.68a2.4 2.4 0 0 1 3.42 0z"></path></svg>Maintenabilité<a class="header-anchor" href="#maintenabilite" aria-hidden="true">#</a></h2>
+<div class="blk">
+<p class="wc-sub"><b>9 pièges</b> · une configuration qui diverge ou devient difficile à faire évoluer.</p>
+<div class="wc-ls wc-m">
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-002')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-002</span><span class="wc-t">Chemins écrits en dur dans les agents</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-003')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-003</span><span class="wc-t">Conventions dupliquées</span><span class="wc-o wc-o-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Constaté sur le projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-004')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-004</span><span class="wc-t">Instructions temporaires</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-005')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-005</span><span class="wc-t">Settings projet pour des préférences personnelles</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/skills#warn-004')"><span class="wc-b wc-ctx">Skills</span><span class="wc-id">WARN-004</span><span class="wc-t">Duplication skill / rule</span><span class="wc-o wc-o-reg"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>Règle du projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-001')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-001</span><span class="wc-t">Agent fourre-tout</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/mcp#warn-005')"><span class="wc-b wc-ext">MCP</span><span class="wc-id">WARN-005</span><span class="wc-t">Oublier --scope pour le partage équipe</span><span class="wc-o wc-o-doc"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Doc officielle</span></a>
+<a class="wc-r" :href="withBase('/concepts/plugins#warn-001')"><span class="wc-b wc-ext">Plugins</span><span class="wc-id">WARN-001</span><span class="wc-t">Recopier le même <code>.claude/</code> dans chaque projet</span><span class="wc-o wc-o-reg"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>Règle du projet</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-004')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-004</span><span class="wc-t">Logique trop complexe</span><span class="wc-o wc-o-bp"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"></path></svg>Bonne pratique</span></a>
+</div>
+</div>
+<h2 id="les-pieges-constates-sur-le-projet" class="wc-h wc-lab"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>Les pièges constatés sur le projet<a class="header-anchor" href="#les-pieges-constates-sur-le-projet" aria-hidden="true">#</a></h2>
+<div class="blk">
+<p>Les pièges qui se sont réellement produits sur le projet de modernisation ou dans ce wiki : ce sont ceux qui ont le plus de chances de vous arriver.</p>
+<p class="wc-sub"><b>18 pièges</b> · 4 sécurité, 9 fiabilité, 3 coût &amp; contexte, 2 maintenabilité.</p>
+<div class="wc-ls wc-lab">
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-002')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-002</span><span class="wc-t">Chemins écrits en dur dans les agents</span><span class="wc-g wc-m"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.47 2.5 2.5 0 1 1 3.01 3.01 1 1 0 0 0-.47 1.68l1.68 1.68a2.4 2.4 0 0 1 0 3.42l-1.68 1.68a1 1 0 0 1-1.68-.47 2.5 2.5 0 1 0-3.01 3.01 1 1 0 0 1 .47 1.68l-1.68 1.68a2.4 2.4 0 0 1-3.42 0l-1.68-1.68a1 1 0 0 0-1.68.47 2.5 2.5 0 1 1-3.01-3.01 1 1 0 0 0 .47-1.68l-1.68-1.68a2.4 2.4 0 0 1 0-3.42l1.68-1.68a1 1 0 0 1 1.68.47 2.5 2.5 0 1 0 3.01-3.01 1 1 0 0 1-.47-1.68l1.68-1.68a2.4 2.4 0 0 1 3.42 0z"></path></svg>Maintenabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-003')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-003</span><span class="wc-t">Conventions dupliquées</span><span class="wc-g wc-m"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.47 2.5 2.5 0 1 1 3.01 3.01 1 1 0 0 0-.47 1.68l1.68 1.68a2.4 2.4 0 0 1 0 3.42l-1.68 1.68a1 1 0 0 1-1.68-.47 2.5 2.5 0 1 0-3.01 3.01 1 1 0 0 1 .47 1.68l-1.68 1.68a2.4 2.4 0 0 1-3.42 0l-1.68-1.68a1 1 0 0 0-1.68.47 2.5 2.5 0 1 1-3.01-3.01 1 1 0 0 0 .47-1.68l-1.68-1.68a2.4 2.4 0 0 1 0-3.42l1.68-1.68a1 1 0 0 1 1.68.47 2.5 2.5 0 1 0 3.01-3.01 1 1 0 0 1-.47-1.68l1.68-1.68a2.4 2.4 0 0 1 3.42 0z"></path></svg>Maintenabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/claude-md#warn-006')"><span class="wc-b wc-ctx">CLAUDE.md</span><span class="wc-id">WARN-006</span><span class="wc-t">Croire qu'un import <code>@</code> allège le contexte</span><span class="wc-g wc-c"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18"></path><path d="M7 6h1v4"></path><path d="m16.71 13.88.7.71-2.82 2.82"></path></svg>Coût &amp; contexte</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-002')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-002</span><span class="wc-t">Oubli du deny en écriture</span><span class="wc-g wc-s"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Sécurité</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-006')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-006</span><span class="wc-t">Règles de chemin <code>Write(…)</code> : une protection fantôme</span><span class="wc-g wc-s"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Sécurité</span></a>
+<a class="wc-r" :href="withBase('/concepts/settings#warn-007')"><span class="wc-b wc-ctl">Settings</span><span class="wc-id">WARN-007</span><span class="wc-t"><code>"Read"</code> nu en <code>allow</code></span><span class="wc-g wc-s"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Sécurité</span></a>
+<a class="wc-r" :href="withBase('/concepts/rules#warn-002')"><span class="wc-b wc-ctx">Rules</span><span class="wc-id">WARN-002</span><span class="wc-t">Rule sans renfort settings</span><span class="wc-g wc-s"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Sécurité</span></a>
+<a class="wc-r" :href="withBase('/concepts/rules#warn-003')"><span class="wc-b wc-ctx">Rules</span><span class="wc-id">WARN-003</span><span class="wc-t">Rule trop longue</span><span class="wc-g wc-c"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18"></path><path d="M7 6h1v4"></path><path d="m16.71 13.88.7.71-2.82 2.82"></path></svg>Coût &amp; contexte</span></a>
+<a class="wc-r" :href="withBase('/concepts/rules#warn-005')"><span class="wc-b wc-ctx">Rules</span><span class="wc-id">WARN-005</span><span class="wc-t">Path obsolète</span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/skills#warn-006')"><span class="wc-b wc-ctx">Skills</span><span class="wc-id">WARN-006</span><span class="wc-t">Conventions écrites dans le prompt d'un agent</span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-003')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-003</span><span class="wc-t">Opus partout</span><span class="wc-g wc-c"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18"></path><path d="M7 6h1v4"></path><path d="m16.71 13.88.7.71-2.82 2.82"></path></svg>Coût &amp; contexte</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-005')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-005</span><span class="wc-t">Agents parallèles qui écrivent le même fichier</span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/agents#warn-006')"><span class="wc-b wc-ext">Agents</span><span class="wc-id">WARN-006</span><span class="wc-t"><code>maxTurns</code> sous-dimensionné</span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/hooks#warn-006')"><span class="wc-b wc-ctl">Hooks</span><span class="wc-id">WARN-006</span><span class="wc-t"><code>|</code> non échappé dans un motif <code class="w">grep -E</code></span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/plugins#warn-002')"><span class="wc-b wc-ext">Plugins</span><span class="wc-id">WARN-002</span><span class="wc-t">Composants rangés dans <code>.claude-plugin/</code> ou au mauvais endroit</span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-006')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-006</span><span class="wc-t"><code>name:</code> dans un command</span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-007')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-007</span><span class="wc-t">Vérifications réservées à l'utilisateur</span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+<a class="wc-r" :href="withBase('/concepts/commands#warn-008')"><span class="wc-b wc-old">Commands</span><span class="wc-id">WARN-008</span><span class="wc-t">Documenter une invocation qui n'existe pas</span><span class="wc-g wc-f"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Fiabilité</span></a>
+</div>
+</div>
+<h2 id="par-brique">Par brique<a class="header-anchor" href="#par-brique" aria-hidden="true">#</a></h2>
+<div class="blk">
+<p>Le nombre de pièges de chaque brique, par gravité ; le nom de la brique mène à sa page.</p>
+<div class="wc-mx">
+<div class="wc-mr wc-mh"><span>Brique</span><span class="wc-s" title="Sécurité"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><b>Sécurité</b></span><span class="wc-f" title="Fiabilité"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg><b>Fiabilité</b></span><span class="wc-c" title="Coût &amp; contexte"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18"></path><path d="M7 6h1v4"></path><path d="m16.71 13.88.7.71-2.82 2.82"></path></svg><b>Coût &amp; contexte</b></span><span class="wc-m" title="Maintenabilité"><svg class="wc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.47 2.5 2.5 0 1 1 3.01 3.01 1 1 0 0 0-.47 1.68l1.68 1.68a2.4 2.4 0 0 1 0 3.42l-1.68 1.68a1 1 0 0 1-1.68-.47 2.5 2.5 0 1 0-3.01 3.01 1 1 0 0 1 .47 1.68l-1.68 1.68a2.4 2.4 0 0 1-3.42 0l-1.68-1.68a1 1 0 0 0-1.68.47 2.5 2.5 0 1 1-3.01-3.01 1 1 0 0 0 .47-1.68l-1.68-1.68a2.4 2.4 0 0 1 0-3.42l1.68-1.68a1 1 0 0 1 1.68.47 2.5 2.5 0 1 0 3.01-3.01 1 1 0 0 1-.47-1.68l1.68-1.68a2.4 2.4 0 0 1 3.42 0z"></path></svg><b>Maintenabilité</b></span><span>Total</span></div>
+<div class="wc-mr"><a class="wc-b wc-ctx" :href="withBase('/concepts/claude-md')">CLAUDE.md</a><span class="wc-v wc-s"><b>1</b></span><span class="wc-v wc-0">·</span><span class="wc-v wc-c"><b>2</b></span><span class="wc-v wc-m"><b>3</b></span><span class="wc-v wc-tt">6</span></div>
+<div class="wc-mr"><a class="wc-b wc-ctl" :href="withBase('/concepts/settings')">Settings</a><span class="wc-v wc-s"><b>7</b></span><span class="wc-v wc-0">·</span><span class="wc-v wc-0">·</span><span class="wc-v wc-m"><b>1</b></span><span class="wc-v wc-tt">8</span></div>
+<div class="wc-mr"><a class="wc-b wc-ctx" :href="withBase('/concepts/rules')">Rules</a><span class="wc-v wc-s"><b>1</b></span><span class="wc-v wc-f"><b>2</b></span><span class="wc-v wc-c"><b>2</b></span><span class="wc-v wc-0">·</span><span class="wc-v wc-tt">5</span></div>
+<div class="wc-mr"><a class="wc-b wc-ctx" :href="withBase('/concepts/skills')">Skills</a><span class="wc-v wc-0">·</span><span class="wc-v wc-f"><b>3</b></span><span class="wc-v wc-c"><b>2</b></span><span class="wc-v wc-m"><b>1</b></span><span class="wc-v wc-tt">6</span></div>
+<div class="wc-mr"><a class="wc-b wc-ext" :href="withBase('/concepts/agents')">Agents</a><span class="wc-v wc-s"><b>1</b></span><span class="wc-v wc-f"><b>3</b></span><span class="wc-v wc-c"><b>1</b></span><span class="wc-v wc-m"><b>1</b></span><span class="wc-v wc-tt">6</span></div>
+<div class="wc-mr"><a class="wc-b wc-ctl" :href="withBase('/concepts/hooks')">Hooks</a><span class="wc-v wc-s"><b>2</b></span><span class="wc-v wc-f"><b>4</b></span><span class="wc-v wc-c"><b>2</b></span><span class="wc-v wc-0">·</span><span class="wc-v wc-tt">8</span></div>
+<div class="wc-mr"><a class="wc-b wc-ext" :href="withBase('/concepts/mcp')">MCP</a><span class="wc-v wc-s"><b>3</b></span><span class="wc-v wc-f"><b>1</b></span><span class="wc-v wc-0">·</span><span class="wc-v wc-m"><b>1</b></span><span class="wc-v wc-tt">5</span></div>
+<div class="wc-mr"><a class="wc-b wc-ext" :href="withBase('/concepts/plugins')">Plugins</a><span class="wc-v wc-0">·</span><span class="wc-v wc-f"><b>1</b></span><span class="wc-v wc-0">·</span><span class="wc-v wc-m"><b>1</b></span><span class="wc-v wc-tt">2</span></div>
+<div class="wc-mr"><a class="wc-b wc-old" :href="withBase('/concepts/commands')">Commands</a><span class="wc-v wc-0">·</span><span class="wc-v wc-f"><b>7</b></span><span class="wc-v wc-0">·</span><span class="wc-v wc-m"><b>1</b></span><span class="wc-v wc-tt">8</span></div>
+<div class="wc-mr wc-mt"><span>Total</span><span class="wc-v">15</span><span class="wc-v">21</span><span class="wc-v">9</span><span class="wc-v">9</span><span class="wc-v wc-tt">54</span></div>
+</div>
+</div>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin<a class="header-anchor" href="#pour-aller-plus-loin" aria-hidden="true">#</a></h2>
+<div class="blk">
+<div class="rfs">
+<a class="rf rf-in" :href="withBase('/guide/best-practices')"><b>Règles d'or</b><span>Les règles d'or en une ligne chacune, puis la checklist de mise en service de chaque brique.</span></a>
+<a class="rf rf-in" :href="withBase('/guide/getting-started')"><b>Démarrage rapide</b><span>Sept étapes, du premier <code>CLAUDE.md</code> aux permissions et aux réglages.</span></a>
+<a class="rf rf-in" :href="withBase('/concepts/which-mechanism')"><b>L'essentiel</b><span>Quelle brique pour quel besoin : les huit hésitations les plus courantes.</span></a>
+</div>
+</div>
+<p class="src-note">Les 54 pièges viennent des pages Concepts, vérifiées avec <b>Claude Code v2.1.295</b> contre la documentation officielle le 10 octobre 2026 ; une fonctionnalité plus récente peut manquer : voir le <a href="https://code.claude.com/docs/en/changelog">journal des modifications</a>.</p>
+<nav class="pn" aria-label="Pages de la rubrique">
+<a :href="withBase('/guide/best-practices')"><span>← Précédent</span><b>Règles d&#x27;or</b></a>
+</nav>
+</main>
+<aside class="otl" aria-label="Sur cette page">
+<p class="otl-t">Sur cette page</p>
+<nav class="otl-l">
+<a class="cur" href="#comment-lire-ce-catalogue">Comment lire ce catalogue</a>
+<a href="#securite">Sécurité</a>
+<a href="#fiabilite">Fiabilité</a>
+<a href="#cout-contexte">Coût &amp; contexte</a>
+<a href="#maintenabilite">Maintenabilité</a>
+<a href="#les-pieges-constates-sur-le-projet">Les pièges constatés sur le projet</a>
+<a href="#par-brique">Par brique</a>
+<a href="#pour-aller-plus-loin">Pour aller plus loin</a>
+</nav>
+</aside>
+</div>
+</div>
+<FondaSpy />
+</div>

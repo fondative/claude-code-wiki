@@ -2,29 +2,51 @@ import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import recodeSidebar from './recode-sidebar.json'
 
-// Chemin de base du site (GitHub Pages : servi sous /modernize-legacy/)
+// Chemin de base du site (miroir GitHub Pages : servi sous /modernize-legacy/)
 const SITE_BASE = '/modernize-legacy/'
 
-// Wiki d'exemple (sous-site statique dans public/, construit par scripts/sync-example-wiki.sh)
-const EXAMPLE_WIKI = `${SITE_BASE}exemple-wiki-legacy/`
+// Démos Fonda-Code (sous-sites statiques dans public/, construits par scripts/sync-example-wiki.sh) :
+// exemple-fonda-code-modernisation (legacy migré) et exemple-fonda-code-evolution (projet qui évolue)
+const EXAMPLE_WIKIS = ['exemple-fonda-code-modernisation', 'exemple-fonda-code-evolution'].map((d) => `${SITE_BASE}${d}/`)
 const publicDir = join(__dirname, '..', 'public')
 
 // ---- Menu et barres latérales : comprendre → appliquer → outiller → consulter ----
 // Les pages gardent leurs URLs ; seuls les regroupements changent.
 
+// Ordre de lecture des pages Concepts = les familles de la page Philosophie & Vision :
+// contexte (CLAUDE.md, Rules, Skills), contrôle (Settings, Hooks), extension (Agents, MCP, Plugins), puis l'ancien format
 const conceptsFr = [
   { text: 'L\'essentiel : quelle brique ?', link: '/concepts/which-mechanism' },
   { text: 'CLAUDE.md', link: '/concepts/claude-md' },
-  { text: 'Settings', link: '/concepts/settings' },
   { text: 'Rules', link: '/concepts/rules' },
   { text: 'Skills', link: '/concepts/skills' },
-  { text: 'Agents', link: '/concepts/agents' },
+  { text: 'Settings', link: '/concepts/settings' },
   { text: 'Hooks', link: '/concepts/hooks' },
+  { text: 'Agents', link: '/concepts/agents' },
   { text: 'MCP', link: '/concepts/mcp' },
   { text: 'Plugins', link: '/concepts/plugins' },
   { text: 'Commands (ancien format)', link: '/concepts/commands' }
+]
+
+// Menu de gauche, le même pour /introduction/ et /concepts/ (planche validée « 7 · Concepts ») :
+// deux liens mis en avant, puis les pages rangées par famille
+const conceptsSidebarFr = [
+  { text: 'Cheatsheet', link: '/reference/cheatsheet' },
+  { text: 'Règles d\'or', link: '/guide/best-practices' },
+  {
+    text: 'Démarrer',
+    items: [
+      { text: 'Philosophie & Vision', link: '/introduction/' },
+      { text: 'Architecture .claude/', link: '/introduction/architecture' },
+      conceptsFr[0]
+    ]
+  },
+  { text: 'Contexte', items: conceptsFr.slice(1, 4) },
+  { text: 'Contrôle', items: conceptsFr.slice(4, 6) },
+  { text: 'Extension', items: conceptsFr.slice(6, 9) },
+  { text: 'Ancien format', items: [{ text: 'Commands', link: '/concepts/commands' }] },
+  { text: 'Voir aussi', items: [{ text: 'Glossaire', link: '/reference/glossary' }] }
 ]
 
 const guideFr = [
@@ -33,19 +55,16 @@ const guideFr = [
   { text: 'Catalogue des pièges', link: '/guide/warns' }
 ]
 
-// Les deux premiers liens sont mis en avant (dégradé Fondative, voir custom.css)
-const modernisationFr = [
-  { text: 'Méthodologie AI-Driven', link: '/guide/methodology' },
-  // Sous-site statique construit par scripts/sync-example-wiki.sh (docs/public/exemple-wiki-legacy/)
-  { text: 'Cas d\'usage réel (wiki)', link: '/exemple-wiki-legacy/', target: '_blank' },
+// Menu de gauche de la rubrique (planche validée « 8 · Bonnes pratiques ») : même modèle que celui des Concepts
+const guideSidebarFr = [
+  { text: 'Cheatsheet', link: '/reference/cheatsheet' },
+  { text: 'Glossaire', link: '/reference/glossary' },
+  { text: 'Bonnes pratiques', items: guideFr },
   {
-    text: 'Manuel d\'utilisation',
+    text: 'Voir aussi',
     items: [
-      { text: 'Vue d\'ensemble', link: '/examples/' },
-      { text: 'Structure du projet', link: '/examples/project-structure' },
-      { text: 'Pipeline de migration', link: '/examples/pipeline' },
-      { text: 'Contrôle qualité', link: '/examples/quality-review' },
-      { text: 'Stratégie de modèles', link: '/examples/model-strategy' }
+      { text: 'Philosophie & Vision', link: '/introduction/' },
+      { text: 'L\'essentiel : quelle brique ?', link: '/concepts/which-mechanism' }
     ]
   }
 ]
@@ -55,17 +74,49 @@ const referenceFr = [
   { text: 'Cheatsheet', link: '/reference/cheatsheet' }
 ]
 
+// Menu de gauche de la rubrique (planches validées « 9 · Référence ») : même modèle que celui des Bonnes pratiques
+const referenceSidebarFr = [
+  { text: 'Règles d\'or', link: '/guide/best-practices' },
+  { text: 'Catalogue des pièges', link: '/guide/warns' },
+  { text: 'Référence', items: referenceFr },
+  {
+    text: 'Voir aussi',
+    items: [
+      { text: 'Philosophie & Vision', link: '/introduction/' },
+      { text: 'L\'essentiel : quelle brique ?', link: '/concepts/which-mechanism' }
+    ]
+  }
+]
+
 const conceptsEn = [
   { text: 'Essentials: which building block?', link: '/en/concepts/which-mechanism' },
   { text: 'CLAUDE.md', link: '/en/concepts/claude-md' },
-  { text: 'Settings', link: '/en/concepts/settings' },
   { text: 'Rules', link: '/en/concepts/rules' },
   { text: 'Skills', link: '/en/concepts/skills' },
-  { text: 'Agents', link: '/en/concepts/agents' },
+  { text: 'Settings', link: '/en/concepts/settings' },
   { text: 'Hooks', link: '/en/concepts/hooks' },
+  { text: 'Agents', link: '/en/concepts/agents' },
   { text: 'MCP', link: '/en/concepts/mcp' },
   { text: 'Plugins', link: '/en/concepts/plugins' },
   { text: 'Commands (former format)', link: '/en/concepts/commands' }
+]
+
+const conceptsSidebarEn = [
+  { text: 'Cheatsheet', link: '/en/reference/cheatsheet' },
+  { text: 'Golden Rules', link: '/en/guide/best-practices' },
+  {
+    text: 'Get started',
+    items: [
+      { text: 'Philosophy & Vision', link: '/en/introduction/' },
+      { text: 'Architecture .claude/', link: '/en/introduction/architecture' },
+      conceptsEn[0]
+    ]
+  },
+  { text: 'Context', items: conceptsEn.slice(1, 4) },
+  { text: 'Control', items: conceptsEn.slice(4, 6) },
+  { text: 'Extension', items: conceptsEn.slice(6, 9) },
+  { text: 'Former format', items: [{ text: 'Commands', link: '/en/concepts/commands' }] },
+  { text: 'See also', items: [{ text: 'Glossary', link: '/en/reference/glossary' }] }
 ]
 
 const guideEn = [
@@ -74,17 +125,15 @@ const guideEn = [
   { text: 'Pitfall Catalog', link: '/en/guide/warns' }
 ]
 
-const modernisationEn = [
-  { text: 'AI-Driven Methodology', link: '/en/guide/methodology' },
-  { text: 'Real-world use case (wiki, FR)', link: '/exemple-wiki-legacy/', target: '_blank' },
+const guideSidebarEn = [
+  { text: 'Cheatsheet', link: '/en/reference/cheatsheet' },
+  { text: 'Glossary', link: '/en/reference/glossary' },
+  { text: 'Best Practices', items: guideEn },
   {
-    text: 'User Manual',
+    text: 'See also',
     items: [
-      { text: 'Overview', link: '/en/examples/' },
-      { text: 'Project Structure', link: '/en/examples/project-structure' },
-      { text: 'Migration Pipeline', link: '/en/examples/pipeline' },
-      { text: 'Quality control', link: '/en/examples/quality-review' },
-      { text: 'Model Strategy', link: '/en/examples/model-strategy' }
+      { text: 'Philosophy & Vision', link: '/en/introduction/' },
+      { text: 'Essentials: which building block?', link: '/en/concepts/which-mechanism' }
     ]
   }
 ]
@@ -96,6 +145,11 @@ const referenceEn = [
 
 export default withMermaid(defineConfig({
   base: SITE_BASE,
+  // Thème clair uniquement : pas de mode sombre ni de bascule dans la barre
+  appearance: false,
+
+  // public/ ne contient que des fichiers statiques (dont les démos et leurs artefacts .md bruts) : jamais des pages
+  srcExclude: ['public/**'],
 
   // En dev, résout les URLs propres du wiki d'exemple (/page → page.html, /dossier/ → index.html),
   // comme le fait un hébergeur statique en production
@@ -105,7 +159,7 @@ export default withMermaid(defineConfig({
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {
           const [path, query = ''] = (req.url ?? '').split('?')
-          if (path.startsWith(EXAMPLE_WIKI) && !/\.[a-z0-9]+$/i.test(path)) {
+          if (EXAMPLE_WIKIS.some((w) => path.startsWith(w)) && !/\.[a-z0-9]+$/i.test(path)) {
             const file = path.endsWith('/') ? `${path}index.html` : `${path}.html`
             if (existsSync(join(publicDir, file.slice(SITE_BASE.length)))) req.url = file + (query ? `?${query}` : '')
           }
@@ -115,60 +169,38 @@ export default withMermaid(defineConfig({
     }]
   },
 
+  // Nom du wiki, comme l'ancienne version ; le logo Fondative complet le précède dans la barre (icône seule sous 900 px, voir custom.css)
   title: 'AI Coding Workflows',
   // Pas de « Dernière mise à jour » en bas des pages (le tampon de version suffit)
   lastUpdated: false,
 
+  // VitePress ne préfixe pas les liens de `head` par `base` : le chemin de base est ajouté ici
   head: [
-    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' }],
-    ['link', { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-192x192.png' }],
-    ['link', { rel: 'apple-touch-icon', href: '/favicon-192x192.png' }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${SITE_BASE}favicon-32x32.png` }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '192x192', href: `${SITE_BASE}favicon-192x192.png` }],
+    ['link', { rel: 'apple-touch-icon', href: `${SITE_BASE}favicon-192x192.png` }],
   ],
 
   locales: {
+    // Sélecteur de langue masqué le temps de traduire toutes les pages en anglais : sans `label`, VitePress ne l'affiche nulle part
+    // (barre, menu « … », menu mobile). Les pages /en/ restent construites. Pour le rétablir : label: 'Français' et label: 'English'.
     root: {
-      label: 'Français',
       lang: 'fr-FR',
       description: 'Référentiel complet pour maîtriser Agents, Skills, Rules, Hooks et MCP',
       themeConfig: {
+        // Barre du haut (planche validée « 1 bis · Navigation globale ») : Plugin en premier, un méga-menu par rubrique.
+        // Contenu des menus : theme/components/fonda/nav-menus.ts
         nav: [
-          {
-            text: 'Concepts',
-            activeMatch: '^/(concepts|introduction)/',
-            items: [
-              {
-                text: 'Introduction',
-                items: [
-                  { text: 'Philosophie & Vision', link: '/introduction/' },
-                  { text: 'Architecture .claude/', link: '/introduction/architecture' }
-                ]
-              },
-              { text: 'Concepts fondamentaux', items: conceptsFr }
-            ]
-          },
-          { text: 'Bonnes pratiques', activeMatch: '^/guide/(?!methodology)', items: guideFr },
-          { text: 'AI-Driven Modernisation', activeMatch: '^/(guide/methodology|examples/)', items: modernisationFr },
-          { text: 'Plugin recode', activeMatch: '^/recode/', items: recodeSidebar[0].items },
-          { text: 'Référence', activeMatch: '^/reference/', items: referenceFr }
+          { component: 'FondaNavMenu', props: { menu: 'plugin', lang: 'fr' } },
+          { component: 'FondaNavMenu', props: { menu: 'concepts', lang: 'fr' } },
+          { component: 'FondaNavMenu', props: { menu: 'guide', lang: 'fr' } },
+          { component: 'FondaNavMenu', props: { menu: 'reference', lang: 'fr' } }
         ],
         sidebar: {
-          '/introduction/': [
-            {
-              text: 'Introduction',
-              items: [
-                { text: 'Philosophie & Vision', link: '/introduction/' },
-                { text: 'Architecture .claude/', link: '/introduction/architecture' }
-              ]
-            }
-          ],
-          '/concepts/': [{ text: 'Concepts fondamentaux', items: conceptsFr }],
-          // Méthodologie et Cheatsheet gardent leur URL /guide/ mais vivent dans Modernisation et Référence.
-          // À déclarer AVANT '/guide/' : VitePress départage par nombre de segments, puis par ordre de déclaration
-          '/guide/methodology': modernisationFr,
-          '/guide/': [{ text: 'Bonnes pratiques', items: guideFr }],
-          '/examples/': modernisationFr,
-          '/recode/': recodeSidebar,
-          '/reference/': [{ text: 'Référence', items: referenceFr }]
+          '/introduction/': conceptsSidebarFr,
+          '/concepts/': conceptsSidebarFr,
+          '/guide/': guideSidebarFr,
+          '/reference/': referenceSidebarFr
         },
         outline: {
           level: [2, 3],
@@ -185,44 +217,20 @@ export default withMermaid(defineConfig({
       }
     },
     en: {
-      label: 'English',
       lang: 'en-US',
       link: '/en/',
       description: 'Complete reference for mastering Agents, Skills, Rules, Hooks and MCP',
       themeConfig: {
         nav: [
-          {
-            text: 'Concepts',
-            activeMatch: '^/en/(concepts|introduction)/',
-            items: [
-              {
-                text: 'Introduction',
-                items: [
-                  { text: 'Philosophy & Vision', link: '/en/introduction/' },
-                  { text: 'Architecture .claude/', link: '/en/introduction/architecture' }
-                ]
-              },
-              { text: 'Core Concepts', items: conceptsEn }
-            ]
-          },
-          { text: 'Best Practices', activeMatch: '^/en/guide/(?!methodology)', items: guideEn },
-          { text: 'AI-Driven Modernisation', activeMatch: '^/en/(guide/methodology|examples/)', items: modernisationEn },
-          { text: 'Reference', activeMatch: '^/en/reference/', items: referenceEn }
+          { component: 'FondaNavMenu', props: { menu: 'plugin', lang: 'en' } },
+          { component: 'FondaNavMenu', props: { menu: 'concepts', lang: 'en' } },
+          { component: 'FondaNavMenu', props: { menu: 'guide', lang: 'en' } },
+          { component: 'FondaNavMenu', props: { menu: 'reference', lang: 'en' } }
         ],
         sidebar: {
-          '/en/introduction/': [
-            {
-              text: 'Introduction',
-              items: [
-                { text: 'Philosophy & Vision', link: '/en/introduction/' },
-                { text: 'Architecture .claude/', link: '/en/introduction/architecture' }
-              ]
-            }
-          ],
-          '/en/concepts/': [{ text: 'Core Concepts', items: conceptsEn }],
-          '/en/guide/methodology': modernisationEn,
-          '/en/guide/': [{ text: 'Best Practices', items: guideEn }],
-          '/en/examples/': modernisationEn,
+          '/en/introduction/': conceptsSidebarEn,
+          '/en/concepts/': conceptsSidebarEn,
+          '/en/guide/': guideSidebarEn,
           '/en/reference/': [{ text: 'Reference', items: referenceEn }]
         },
         outline: {
@@ -242,7 +250,7 @@ export default withMermaid(defineConfig({
   },
 
   themeConfig: {
-    logo: '/favicon-192x192.png',
+    logo: { src: '/logo.svg', alt: 'Fondative' },
 
     search: {
       provider: 'local',
@@ -319,37 +327,29 @@ export default withMermaid(defineConfig({
     }
   },
 
-  // Mermaid global config — Hall of Legacy dark palette
+  // Mermaid : palette claire Fondative (marine, bleu, ardoise), lisible sur fond blanc dans les deux modes
   mermaid: {
     theme: 'base',
     themeVariables: {
-      // Primary nodes: dark slate + neon green border
-      primaryColor: '#0f172a',
-      primaryTextColor: '#f1f5f9',
-      primaryBorderColor: '#39ff14',
-      // Secondary nodes: dark teal + yellow border
-      secondaryColor: '#0d3b3b',
-      secondaryTextColor: '#f1f5f9',
-      secondaryBorderColor: '#ddff00',
-      // Tertiary nodes: dark blue
-      tertiaryColor: '#1e3a5f',
-      tertiaryTextColor: '#f1f5f9',
-      tertiaryBorderColor: '#64748b',
-      // Lines & labels
-      lineColor: '#22c55e',
-      textColor: '#f1f5f9',
-      // Fonts
-      fontFamily: 'Montserrat, system-ui, sans-serif',
-      fontSize: '16px',
-      // Subgraphs
-      clusterBkg: '#131d35',
-      clusterBorder: '#22c55e',
-      // Nodes
-      nodeBorder: '#39ff14',
-      mainBkg: '#0f172a',
-      nodeTextColor: '#f1f5f9',
-      // Edge labels
-      edgeLabelBackground: '#1e3a5f',
+      primaryColor: '#EEF3FE',
+      primaryTextColor: '#0F172A',
+      primaryBorderColor: '#003CBE',
+      secondaryColor: '#F1F5F9',
+      secondaryTextColor: '#0F172A',
+      secondaryBorderColor: '#94A3B8',
+      tertiaryColor: '#FCEFF4',
+      tertiaryTextColor: '#0F172A',
+      tertiaryBorderColor: '#C81E5B',
+      lineColor: '#475569',
+      textColor: '#0F172A',
+      fontFamily: 'Inter, system-ui, sans-serif',
+      fontSize: '15px',
+      clusterBkg: '#F8FAFC',
+      clusterBorder: '#CBD5E1',
+      nodeBorder: '#003CBE',
+      mainBkg: '#EEF3FE',
+      nodeTextColor: '#0F172A',
+      edgeLabelBackground: '#FFFFFF',
     },
     flowchart: {
       padding: 24,

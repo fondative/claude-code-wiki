@@ -2,7 +2,7 @@
 // (<a href="/docs/...">, src="/screenshots/..."), que VitePress ne réécrit pas lui-même.
 // Seuls les liens vers un dossier de premier niveau du site sont touchés.
 //
-// Usage : node prefix-root-links.mjs <dossier du site construit> <base, ex. /exemple-wiki-legacy/>
+// Usage : node prefix-root-links.mjs <dossier du site construit> <base, ex. /exemple-fonda-code-modernisation/>
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

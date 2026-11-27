@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { htmlChecklist } from './lib/concept-html.mjs'
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs')
 const START = '<!-- checklist:start -->'
@@ -20,9 +21,15 @@ const PAGE_NAME = {
   hooks: 'Hooks', mcp: 'MCP', plugins: 'Plugins', commands: 'Commands'
 }
 
+// Couleur de chaque brique, par famille (Contexte bleu, Contrôle rose, Extension marine, ancien format ardoise)
+const FAMILY_COLOR = {
+  'claude-md': '#003CBE', rules: '#003CBE', skills: '#003CBE', settings: '#C81E5B', hooks: '#C81E5B',
+  agents: '#00287F', mcp: '#00287F', plugins: '#00287F', commands: '#64748B'
+}
+
 const LANG = {
-  fr: { dir: 'concepts', page: 'guide/best-practices.md', prefix: '', section: 'Avant de mettre en service', count: (n) => `${n} points` },
-  en: { dir: 'en/concepts', page: 'en/guide/best-practices.md', prefix: '/en', section: 'Before going live', count: (n) => `${n} items` }
+  fr: { dir: 'concepts', page: 'guide/best-practices.md', prefix: '', section: 'Avant de mettre en service', sectionId: 'avant-de-mettre-en-service', count: (n) => `${n} points` },
+  en: { dir: 'en/concepts', page: 'en/guide/best-practices.md', prefix: '/en', section: 'Before going live', sectionId: 'before-going-live', count: (n) => `${n} items` }
 }
 
 // Points « - [ ] » de la section « ## Avant de mettre en service » d'une page, liens d'ancre locale réécrits.
@@ -31,8 +38,16 @@ function parsePage(lang, slug) {
   const L = LANG[lang]
   const lines = readFileSync(join(DOCS, L.dir, `${slug}.md`), 'utf8').split('\n')
   const start = lines.findIndex((l) => l.trim() === `## ${L.section}`)
-  if (start < 0) throw new Error(`Section « ${L.section} » introuvable dans ${L.dir}/${slug}.md`)
   const localLinks = (text) => text.replace(/\]\(#/g, `](${L.prefix}/concepts/${slug}#`)
+  if (start < 0) {
+    // page générée depuis une planche : la check-list est en HTML (scripts/lib/concept-html.mjs)
+    const html = htmlChecklist(lines.join('\n'), L.sectionId)
+    if (!html) throw new Error(`Section « ${L.section} » introuvable dans ${L.dir}/${slug}.md`)
+    const hgroups = html.filter((g) => g.items.length).map((g) => ({ label: localLinks(g.label), items: g.items.map(localLinks) }))
+    const hcount = hgroups.reduce((n, g) => n + g.items.length, 0)
+    if (!hcount) throw new Error(`Aucun point de checklist dans ${L.dir}/${slug}.md`)
+    return { count: hcount, text: hgroups.map((g) => `**${g.label}**\n\n` + g.items.join('\n')).join('\n\n') }
+  }
   const groups = [] // { label, items }
   let current = { label: null, items: [] }
   let inFence = false
@@ -55,6 +70,58 @@ function parsePage(lang, slug) {
   return { count, text }
 }
 
+// Dans les cartes de la checklist, un code trop long doit pouvoir passer à la ligne (classe « p » de la planche) :
+// les chemins de dossier (« …/ », « ~/… ») et les commandes longues ci-dessous.
+const WRAP_CODES = new Set(['claude --plugin-dir ./mon-plugin', 'cd &lt;BACKEND_TARGET&gt; &amp;&amp; docker compose exec -T app &lt;binaire&gt; 2&gt;&amp;1', 'php bin/phpunit'])
+const wrapCodes = (s) => s.replace(/<code(?: class="(\w)")?>(.*?)<\/code>/g, (m, cls, c) =>
+  cls !== 'p' && (/\/$|^~\//.test(c) || WRAP_CODES.has(c)) ? `<code class="p">${c}</code>` : m)
+
+// Page générée depuis la planche (HTML dans .fcx) : groupes de points repris tels quels des pages Concepts,
+// au format de la planche validée « 8.2 · Règles d'or » (sommaire des briques, une carte par brique, ancres chk-<brique>).
+function htmlGroups(lang, slug) {
+  const L = LANG[lang]
+  const text = readFileSync(join(DOCS, L.dir, `${slug}.md`), 'utf8')
+  const a = text.indexOf(`<h2 id="${L.sectionId}"`)
+  if (a < 0) throw new Error(`Section « ${L.section} » introuvable dans ${L.dir}/${slug}.md`)
+  const b = text.indexOf('<h2', a + 1)
+  const sec = text.slice(a, b < 0 ? undefined : b)
+  // lien d'ancre locale → lien vers la page de la brique
+  const local = (s) => s.replace(/(?<![:\w])href="#([^"]+)"/g, (_, id) => `:href="withBase('${L.prefix}/concepts/${slug}#${id}')"`)
+  const groups = [...sec.matchAll(/<div class="chk-g"><p class="chk-h">(.*?)<\/p><ul>(.*?)<\/ul><\/div>/gs)].map((m) => ({
+    label: m[1],
+    items: [...m[2].matchAll(/<li>(.*?)<\/li>/gs)].map((x) => wrapCodes(local(x[1].trim())))
+  })).filter((g) => g.items.length)
+  if (!groups.length) throw new Error(`Aucun point de checklist dans ${L.dir}/${slug}.md`)
+  return groups
+}
+
+function renderHtml(lang, src, a, b) {
+  const L = LANG[lang]
+  const all = PAGE_ORDER.map((slug) => ({ slug, groups: htmlGroups(lang, slug) }))
+  all.forEach((x) => { x.count = x.groups.reduce((n, g) => n + g.items.length, 0) })
+  const total = all.reduce((n, x) => n + x.count, 0)
+  const page = (slug, frag = '') => `:href="withBase('${L.prefix}/concepts/${slug}${frag}')"`
+  const out = [
+    `<nav class="go-ckn" aria-label="Briques de la checklist"><span class="go-ckt"><b>${total}</b> points · ${all.length} briques</span>`,
+    ...all.map((x) => `<a href="#chk-${x.slug}" style="--fc:${FAMILY_COLOR[x.slug]}">${PAGE_NAME[x.slug]}<i>${x.count}</i></a>`),
+    '</nav>',
+    '<div class="go-cks">',
+    ...all.flatMap((x) => [
+      `<div class="go-ck" style="--fc:${FAMILY_COLOR[x.slug]}">`,
+      `<div class="go-ck-h"><h3 id="chk-${x.slug}"><a ${page(x.slug)}>${PAGE_NAME[x.slug]}</a><a class="header-anchor" href="#chk-${x.slug}" aria-hidden="true">#</a></h3>` +
+        `<span class="go-ck-n">${L.count(x.count)}</span><a class="go-ck-s" ${page(x.slug, '#' + L.sectionId)}>${L.section}</a></div>`,
+      '<div class="chk">',
+      ...x.groups.flatMap((g) => [`<div class="chk-g"><p class="chk-h">${g.label}</p><ul>`, ...g.items.map((i) => `<li>${i}</li>`), '</ul></div>']),
+      '</div>',
+      '</div>'
+    ]),
+    '</div>'
+  ]
+  // pas de ligne vide : la page est un seul bloc HTML
+  writeFileSync(join(DOCS, L.page), `${src.slice(0, a + START.length)}\n${out.join('\n')}\n${src.slice(b)}`)
+  return total
+}
+
 function render(lang) {
   const L = LANG[lang]
   const file = join(DOCS, L.page)
@@ -62,6 +129,7 @@ function render(lang) {
   const a = src.indexOf(START)
   const b = src.indexOf(END)
   if (a < 0 || b < a) throw new Error(`Marqueurs ${START} / ${END} absents de ${L.page}`)
+  if (src.includes('<div class="fcx">')) return renderHtml(lang, src, a, b)
 
   let total = 0
   const blocks = PAGE_ORDER.map((slug) => {

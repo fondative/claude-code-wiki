@@ -1,0 +1,351 @@
+[
+ {
+  "key": "base",
+  "title": "Rien ne démarre sur une base fausse",
+  "sentence": "Configuration, outils et accès sont vérifiés avant tout travail.",
+  "controls": [
+   {
+    "name": "Configuration validée",
+    "plain": "Une configuration incomplète ou erronée arrête la commande avant qu’elle commence.",
+    "by": "pre-skill.sh",
+    "since": ""
+   },
+   {
+    "name": "Prérequis vérifiés",
+    "plain": "S’il manque un outil ou l’accès aux dépôts, rien ne démarre.",
+    "by": "check-prereqs.sh",
+    "since": ""
+   },
+   {
+    "name": "Outillage d’interface hors du projet",
+    "plain": "L’outil de capture d’écran s’installe à part, sans rien ajouter au projet.",
+    "by": "ui-env.sh",
+    "since": ""
+   },
+   {
+    "name": "Aucun contrôle à l’aveugle",
+    "plain": "Si le contrôle des décisions ne peut pas se faire, la commande est refusée, jamais lancée sans lui.",
+    "by": "pre-skill.sh",
+    "since": "1.17"
+   }
+  ]
+ },
+ {
+  "key": "source",
+  "title": "Le code fait ce que la source demande, rien de plus",
+  "sentence": "Chaque exigence a son test, et une note sur 100 le vérifie après livraison.",
+  "controls": [
+   {
+    "name": "Analyse relue par un second agent",
+    "plain": "Chaque analyse est relue dans le code par un agent qui ne l’a pas écrite, inventaire du code d’abord.",
+    "by": "analysis-reviewer",
+    "since": ""
+   },
+   {
+    "name": "Analyse testée sur l’application",
+    "plain": "Ce qu’affirme une analyse est joué sur l’application qui tourne ; rien n’est dit prouvé sans un test.",
+    "by": "analyze-module",
+    "since": ""
+   },
+   {
+    "name": "Découpage des modules fixe",
+    "plain": "Le code se découpe en modules selon une règle écrite ; une relance ne fusionne ni ne scinde rien sans demande.",
+    "by": "analyze-app",
+    "since": ""
+   },
+   {
+    "name": "Guide tiré du code",
+    "plain": "Un projet sans guide reçoit le sien, extrait de ce que le code fait vraiment.",
+    "by": "generate-guide",
+    "since": "1.15"
+   },
+   {
+    "name": "Plans écrits pour être lus en entier",
+    "plain": "Un plan de tâches et un plan de migration suivent une forme imposée, qu’Insight Hub lit sans rien perdre.",
+    "by": "plan-tasks, write-migration",
+    "since": "1.15"
+   },
+   {
+    "name": "Fraîcheur des analyses",
+    "plain": "Une analyse plus ancienne que le code est signalée avant d’être utilisée.",
+    "by": "explore-need, write-spec, fix-bug",
+    "since": ""
+   },
+   {
+    "name": "Séquencement",
+    "plain": "Ajouter une fonctionnalité à un module en cours de migration est signalé.",
+    "by": "explore-need",
+    "since": ""
+   },
+   {
+    "name": "Rien hors source",
+    "plain": "Chaque exigence testée vient de la spécification ; rien n’est inventé.",
+    "by": "plan-tasks",
+    "since": ""
+   },
+   {
+    "name": "Conformité notée sur 100",
+    "plain": "Après livraison, chaque fonctionnalité reçoit une note sur 100, tests réellement exécutés.",
+    "by": "conformity-analyst",
+    "since": ""
+   },
+   {
+    "name": "La preuve d’un bug est gardée",
+    "plain": "Un bug corrigé garde le test qui le reproduisait, et la correction ne doit rien changer d’autre.",
+    "by": "fix-bug, task-reviewer",
+    "since": ""
+   }
+  ]
+ },
+ {
+  "key": "relu",
+  "title": "Chaque tâche est testée, puis relue par un relecteur indépendant",
+  "sentence": "Rien n’entre dans le code tant qu’un test échoue ou qu’un défaut sérieux reste.",
+  "controls": [
+   {
+    "name": "Portes qualité",
+    "plain": "Un test qui ne passe plus, ou une erreur de qualité nouvelle, bloque la tâche.",
+    "by": "implement-tasks",
+    "since": ""
+   },
+   {
+    "name": "Relecture indépendante, en tours",
+    "plain": "Un relecteur neuf relit chaque tâche ; un défaut sérieux empêche de l’enregistrer.",
+    "by": "task-reviewer",
+    "since": ""
+   },
+   {
+    "name": "Historique protégé",
+    "plain": "L’historique déjà partagé n’est jamais réécrit.",
+    "by": "squash-check.sh",
+    "since": ""
+   },
+   {
+    "name": "Reprise sans doublon",
+    "plain": "Un travail interrompu reprend où il s’était arrêté, sans refaire ce qui est fait.",
+    "by": "resume-check.sh, pr-review.sh",
+    "since": ""
+   }
+  ]
+ },
+ {
+  "key": "ecrans",
+  "title": "Les écrans livrés sont identiques à leur référence",
+  "sentence": "Comparés état par état ; ce qui n’a pas pu être comparé est dit.",
+  "controls": [
+   {
+    "name": "Interface décidée au départ",
+    "plain": "Pour chaque écran, on décide au départ : le reproduire, suivre une maquette ou le concevoir.",
+    "by": "write-migration, write-spec",
+    "since": ""
+   },
+   {
+    "name": "Référence figée",
+    "plain": "Une maquette est copiée telle que validée ; elle ne peut plus changer après coup.",
+    "by": "ui-references",
+    "since": ""
+   },
+   {
+    "name": "Interface comparée état par état",
+    "plain": "Chaque état d’écran est comparé à sa référence ; une différence non acceptée garde la tâche ouverte.",
+    "by": "compare-ui.mjs, implement-tasks",
+    "since": ""
+   },
+   {
+    "name": "Données simulées déclarées",
+    "plain": "Un écran testé avec des données fictives doit le déclarer.",
+    "by": "extract-ui.mjs",
+    "since": ""
+   },
+   {
+    "name": "Ce qui n’a pas été comparé est dit",
+    "plain": "Ce qui n’a pas pu être comparé est annoncé, jamais passé sous silence.",
+    "by": "compare-ui.mjs",
+    "since": ""
+   },
+   {
+    "name": "Planche validée avant la fin",
+    "plain": "Les écrans livrés sont montrés à côté de leur référence, et validés, avant la fin.",
+    "by": "artboard.mjs, implement-tasks",
+    "since": ""
+   }
+  ]
+ },
+ {
+  "key": "humain",
+  "title": "Dès qu’il y a un doute, un humain décide",
+  "sentence": "Rien n’est supposé, envoyé ou corrigé sans validation.",
+  "controls": [
+   {
+    "name": "Questions au client",
+    "plain": "Ce que l’analyse ne permet pas de trancher est posé au client.",
+    "by": "write-spec",
+    "since": ""
+   },
+   {
+    "name": "Points à confirmer présentés",
+    "plain": "Ce que le code ne tranche pas dans une analyse est présenté avant le développement.",
+    "by": "analyze-module",
+    "since": ""
+   },
+   {
+    "name": "Source ambiguë arbitrée",
+    "plain": "Deux sources se contredisent : l’utilisateur choisit.",
+    "by": "plan-tasks",
+    "since": ""
+   },
+   {
+    "name": "Arbitrage humain",
+    "plain": "Après 3 relectures sans accord, un humain tranche.",
+    "by": "implement-tasks, fix-bug, fix-conformity",
+    "since": ""
+   },
+   {
+    "name": "Seuil de 80",
+    "plain": "Une note encore sous 80 après correction revient à un humain.",
+    "by": "fix-conformity",
+    "since": ""
+   },
+   {
+    "name": "Bug qualifié avant correction",
+    "plain": "Un bug n’est corrigé qu’une fois son diagnostic validé.",
+    "by": "fix-bug",
+    "since": ""
+   },
+   {
+    "name": "Revue de code qualifiée",
+    "plain": "Sur une revue de code, rien n’est modifié ni répondu sans confirmation.",
+    "by": "review-triager, fix-review",
+    "since": ""
+   },
+   {
+    "name": "Décisions tranchées avant le découpage",
+    "plain": "Une fonctionnalité qui a une décision en attente ne se découpe pas en tâches.",
+    "by": "resolve-decisions, plan-tasks",
+    "since": "1.16"
+   },
+   {
+    "name": "Décisions signées",
+    "plain": "Chaque décision dit qui l’a prise, quand, et dans quel cadre.",
+    "by": "resolve-decisions, write-migration",
+    "since": "1.16"
+   },
+   {
+    "name": "Une étape à la fois",
+    "plain": "Le plan n’écrit pas la section d’une fonctionnalité dont une règle attend.",
+    "by": "write-migration, plan-tasks, pre-skill.sh",
+    "since": "1.17"
+   },
+   {
+    "name": "Une décision rouverte se voit",
+    "plain": "Quand le code contredit une décision déjà prise, elle est marquée « remise en cause » et redemandée.",
+    "by": "analyze-module, resolve-decisions",
+    "since": "1.17"
+   }
+  ]
+ },
+ {
+  "key": "sensible",
+  "title": "Rien de sensible n’est lu, modifié ou détruit",
+  "sentence": "Secrets, code d’origine, fichiers et production sont protégés.",
+  "controls": [
+   {
+    "name": "Secrets illisibles",
+    "plain": "Les fichiers de mots de passe et de jetons ne sont jamais lus.",
+    "by": "guard-paths.sh",
+    "since": ""
+   },
+   {
+    "name": "Code d’origine et guides en lecture seule",
+    "plain": "Le code d’origine et les guides ne sont jamais modifiés.",
+    "by": "guard-paths.sh",
+    "since": ""
+   },
+   {
+    "name": "Pas de suppression massive",
+    "plain": "Les suppressions massives de fichiers sont refusées.",
+    "by": "block-rm.sh",
+    "since": ""
+   },
+   {
+    "name": "Identifiants jamais écrits",
+    "plain": "Les identifiants de connexion ne sont écrits nulle part, et sont masqués sur les captures.",
+    "by": "ui-references, pr-review.sh",
+    "since": ""
+   },
+   {
+    "name": "Base de test lue, jamais modifiée",
+    "plain": "Un test ne fait que lire la base, et ne s’adresse qu’à l’application de test.",
+    "by": "analyze-module",
+    "since": ""
+   },
+   {
+    "name": "Jamais la production",
+    "plain": "Un test qui modifie des données attend la confirmation qu’on n’est pas en production.",
+    "by": "ui-references, analyze-module",
+    "since": ""
+   }
+  ]
+ },
+ {
+  "key": "wiki",
+  "title": "Insight Hub n’affiche aucun chiffre faux",
+  "sentence": "Chaque nombre est recalculé à chaque génération.",
+  "controls": [
+   {
+    "name": "Chaque chiffre recalculé",
+    "plain": "Chaque nombre affiché est recalculé ; un seul faux, et Insight Hub n’est pas publié.",
+    "by": "docs:verify",
+    "since": ""
+   },
+   {
+    "name": "Couleurs et styles contrôlés",
+    "plain": "La lisibilité des couleurs et la cohérence des styles sont vérifiées à chaque génération.",
+    "by": "docs:audit",
+    "since": ""
+   },
+   {
+    "name": "Rien des sources n’est perdu",
+    "plain": "Une section écrite qu’Insight Hub afficherait vide, ou un plan lu en partie, bloque la publication.",
+    "by": "docs:verify",
+    "since": "1.15"
+   },
+   {
+    "name": "Aucune section vide",
+    "plain": "Une page ne montre jamais un titre suivi de rien.",
+    "by": "docs:verify",
+    "since": "1.15"
+   },
+   {
+    "name": "Aucun signal trompeur",
+    "plain": "Une couleur de réussite n’apparaît que si c’est vrai.",
+    "by": "tests.sh",
+    "since": "1.15"
+   },
+   {
+    "name": "Une page ne se contredit pas",
+    "plain": "Un titre suit son badge, un nombre annoncé est le nombre listé.",
+    "by": "docs:verify",
+    "since": "1.16"
+   },
+   {
+    "name": "Chaque écart dit où il en est",
+    "plain": "À arbitrer, à corriger ou corrigé, et qui l’a décidé : chaque écart l’affiche.",
+    "by": "docs:verify",
+    "since": "1.15"
+   },
+   {
+    "name": "Décisions et blocage d’accord",
+    "plain": "La page « Décisions » et le blocage du découpage lisent le même calcul.",
+    "by": "docs:verify",
+    "since": "1.16"
+   },
+   {
+    "name": "Tâches à reprendre signalées",
+    "plain": "Quand le plan change après l’écriture des tâches, la fonctionnalité l’affiche.",
+    "by": "docs:verify",
+    "since": "1.17"
+   }
+  ]
+ }
+]

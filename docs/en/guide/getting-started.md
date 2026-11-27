@@ -215,4 +215,4 @@ my-project/
 - [Best practices](/en/guide/best-practices) — golden rules and the full checklist
 - [Pitfall catalog](/en/guide/warns) — common mistakes, sorted by severity
 - [Settings — sandbox](/en/concepts/settings#sandbox) — hardening the configuration
-- [Concrete examples](/en/examples/) from a real project
+- [Concrete examples](/#cas) from two real projects (FR)

@@ -2,7 +2,7 @@
 
 Quick reference — everything you need in 2 minutes.
 
-Valid for any project. <span class="chez-nous">In our project</span> the modernization project's own commands are described in [Project commands](/en/examples/project-structure#project-commands).
+Valid for any project.
 
 ## Keyboard Shortcuts
 
@@ -120,7 +120,6 @@ Aliases usable in `model` (settings, agents, skills): `fable`, `opus`, `sonnet`,
 
 ::: info In our project
 The modernization project runs every backend command through Docker (`docker compose exec -T app …`, without `| cat` to keep the exit code) and reserves committing to `/dev:commit`.
-`/dev:*` and `/review:*` commands, notation and workflow: [Project commands](/en/examples/project-structure#project-commands).
 :::
 
 ## Resources

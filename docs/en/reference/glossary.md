@@ -32,13 +32,13 @@ Notes Claude writes itself to remember information across sessions, in `~/.claud
 ## B
 
 ### Background agent
-Subagent that runs without blocking the conversation; Claude gets a notification when it finishes. This is the default behavior; `Ctrl+B` sends a running task to the background and `/tasks` lists ongoing work. See [Parallelism and sequence](/en/examples/pipeline#parallelism-and-sequence).
+Subagent that runs without blocking the conversation; Claude gets a notification when it finishes. This is the default behavior; `Ctrl+B` sends a running task to the background and `/tasks` lists ongoing work.
 
 ### --bare {#bare}
 `claude -p` (non-interactive mode) option that skips auto-discovery of hooks, skills, commands, subagents, plugins, MCP servers, auto memory and CLAUDE.md: only what you pass on the command line applies. Recommended for scripts and CI. See [Hooks — WARN-008](/en/concepts/hooks#warn-008) and the [official documentation](https://code.claude.com/docs/en/headless).
 
 ### Quality loop (boucle qualité) {#boucle-qualite}
-<span class="chez-nous">In our project</span> Iterative mechanism where a judge agent (conformity-reporter) evaluates an [executor](#executor)'s output. If the score is below 80/100, the executor is re-run with corrections. A single correction pass, then a V2 report: below 80/100 in V2, human intervention. See [Pipeline](/en/examples/pipeline).
+<span class="chez-nous">In our project</span> Iterative mechanism where a judge agent (conformity-reporter) evaluates an [executor](#executor)'s output. If the score is below 80/100, the executor is re-run with corrections. A single correction pass, then a V2 report: below 80/100 in V2, human intervention. See [The method](/#comment) (FR).
 
 ### /btw
 Built-in command to ask a side question about the session without adding it to the conversation, preserving context for the current task.
@@ -61,7 +61,7 @@ Persistent project memory file, automatically loaded by Claude at every session.
 Personal variant of CLAUDE.md, at the project root and to be added to `.gitignore`. Loaded in addition to CLAUDE.md, after it (so it appears last in context). See [CLAUDE.md](/en/concepts/claude-md).
 
 ### Command (slash command)
-Markdown file in `.claude/commands/` invocable via `/name` (a subfolder becomes a prefix: `dev/commit.md` → `/dev:commit`). Legacy format merged with skills: same frontmatter (except `name` and `paths`), still works. See [Commands](/en/concepts/commands) and [Project commands](/en/examples/project-structure#project-commands).
+Markdown file in `.claude/commands/` invocable via `/name` (a subfolder becomes a prefix: `dev/commit.md` → `/dev:commit`). Legacy format merged with skills: same frontmatter (except `name` and `paths`), still works. See [Commands](/en/concepts/commands).
 
 ### Compaction {#compaction}
 Automatic summary of the conversation when the context window nears its limit (or on demand with `/compact [instructions]`). Exchanges are replaced by a summary: an instruction given only in conversation can be lost, whereas the root CLAUDE.md is re-read from disk. See [CLAUDE.md](/en/concepts/claude-md) and the [official documentation](https://code.claude.com/docs/en/memory#instructions-seem-lost-after-compact).
@@ -86,7 +86,7 @@ How much reasoning the model puts into a task: `low`, `medium`, `high`, `xhigh`,
 Two ways to run a `command` hook. **Exec form** (`args` field present): the executable is spawned directly with `args` as its arguments, no shell (no quoting to manage, no expansion). **Shell form** (no `args`): the `command` string goes through a shell, so pipes, `&&` and variables work. See [Hooks](/en/concepts/hooks) and the [official documentation](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form).
 
 ### Executor {#executor}
-<span class="chez-nous">In our project</span> Agent that implements the planned tasks with TDD (`backend-tasks-executor`, `frontend-tasks-executor`); its output is then scored by the conformity-reporter in the [quality loop](#boucle-qualite). See [Pipeline](/en/examples/pipeline).
+<span class="chez-nous">In our project</span> Agent that implements the planned tasks with TDD (`backend-tasks-executor`, `frontend-tasks-executor`); its output is then scored by the conformity-reporter in the [quality loop](#boucle-qualite). See [The method](/#comment) (FR).
 
 ## F
 
@@ -138,7 +138,7 @@ Hook event fired each time an instruction file (CLAUDE.md or `.claude/rules/*.md
 Skill invoked manually via `/name` (often with `disable-model-invocation: true`) that orchestrates a multi-step workflow, usually by delegating to several agents. Opposite of the [passive skill](#skill-passive). See [Skills](/en/concepts/skills).
 
 ### LLM-as-Judge {#llm-as-judge}
-Pattern where an agent, in a fresh context, evaluates another agent's output against explicit criteria. <span class="chez-nous">In our project</span> the conformity-reporter scores the [executor](#executor) in the `/mod-migrate-feature` quality loop (threshold 80/100). See [Agents](/en/concepts/agents) and [Pipeline](/en/examples/pipeline).
+Pattern where an agent, in a fresh context, evaluates another agent's output against explicit criteria. <span class="chez-nous">In our project</span> the conformity-reporter scores the [executor](#executor) in the `/mod-migrate-feature` quality loop (threshold 80/100). See [Agents](/en/concepts/agents) and Pipeline.
 
 ### /loop
 Bundled skill that repeats a prompt at a regular interval while the session stays open (`/loop 5m <prompt>`); without an interval, Claude picks the pace itself. For scheduled execution in the cloud, see [Routine](#routine).
@@ -187,7 +187,7 @@ Standard authorization protocol. For a remote MCP server that supports it, `/mcp
 High-end Claude model (current version: Opus 5.5, `claude-opus-5-5`, alias `opus`). Used for complex analysis, multi-step reasoning and understanding undocumented code. Extended context up to 1M tokens depending on model and provider.
 
 ### Orchestrator {#orchestrateur}
-Main session (or a skill launcher running in it) that splits the work, launches subagents, checks their outputs and chains the steps. A subagent cannot launch other subagents: orchestration stays in the main session. See [Agents](/en/concepts/agents) and [Pipeline](/en/examples/pipeline).
+Main session (or a skill launcher running in it) that splits the work, launches subagents, checks their outputs and chains the steps. A subagent cannot launch other subagents: orchestration stays in the main session. See [Agents](/en/concepts/agents) and Pipeline.
 
 ### Output style {#output-style}
 Markdown file (`.claude/output-styles/` or `~/.claude/output-styles/`) that sets Claude's role, tone and response format for the whole session. Selected via `/config` or the `outputStyle` setting. See [Output styles](https://code.claude.com/docs/en/output-styles).
@@ -204,7 +204,7 @@ Convention skill with `user-invocable: false`, invisible in the `/` menu: Claude
 Portable package containing skills, agents, hooks and/or MCP servers in a single directory. Installed from a [marketplace](#marketplace) via `/plugin install <name>@<marketplace>` (or `claude plugin install`). Uses a `plugin-name:skill-name` namespace to avoid conflicts. See [Plugins](/en/concepts/plugins).
 
 ### Plugin eval
-`claude plugin eval` command that runs a plugin against a suite of test cases (realistic prompt + pass/fail graders: regex, tool call, model-judged rubric) and scores the results. `claude plugin eval init` helps create the suite. See [Quality and review](/en/examples/quality-review).
+`claude plugin eval` command that runs a plugin against a suite of test cases (realistic prompt + pass/fail graders: regex, tool call, model-judged rubric) and scores the results. `claude plugin eval init` helps create the suite.
 
 ### PreToolUse / PostToolUse
 Hook events. PreToolUse runs before the action and can block it; PostToolUse runs after, to log, format or detect a problem (e.g. a [prompt injection](#injection-de-prompt) in the result): it can send feedback to Claude but cannot undo the action already done.
@@ -232,7 +232,7 @@ Operating-system-level isolation (filesystem and network) of Bash commands and t
 Reach of a configuration, i.e. the file it is written in and whom it applies to. Settings: `managed`, `user` (`~/.claude/`), `project` (`.claude/settings.json`, committed), `local` (`.claude/settings.local.json`, personal). MCP servers: `local` (default, this project, private, in `~/.claude.json`), `project` (`.mcp.json`, shared), `user` (all your projects). See [Settings](/en/concepts/settings), [MCP](/en/concepts/mcp) and the [official documentation](https://code.claude.com/docs/en/mcp#mcp-installation-scopes).
 
 ### SendMessage
-Tool that sends a message to another agent (by ID or name), notably to **resume** a finished subagent with its context intact. See [Parallelism and sequence](/en/examples/pipeline#parallelism-and-sequence).
+Tool that sends a message to another agent (by ID or name), notably to **resume** a finished subagent with its context intact.
 
 ### Settings (settings.json)
 Configuration file for permissions, sandbox, model and hooks. 5 levels: managed > CLI > local > project > user. See [Settings](/en/concepts/settings).
@@ -285,4 +285,4 @@ JavaScript script, written by Claude for the task you describe, that orchestrate
 Prompt shown the first time Claude Code starts in a folder: until you accept it, the `allow` rules of the project `settings.json`, its hooks and the `.mcp.json` servers do not apply (`deny` and `ask` rules always apply). `claude -p` does not show this dialog. See [Settings](/en/concepts/settings) and the [official documentation](https://code.claude.com/docs/en/permissions#project-allow-rules-and-workspace-trust).
 
 ### Worktree
-Isolated git working copy (`git worktree`) where Claude or a subagent works without touching the current branch (agent field `isolation: worktree`). A temporary worktree with no changes is cleaned up automatically. See [Parallelism and sequence](/en/examples/pipeline#parallelism-and-sequence).
+Isolated git working copy (`git worktree`) where Claude or a subagent works without touching the current branch (agent field `isolation: worktree`). A temporary worktree with no changes is cleaned up automatically.

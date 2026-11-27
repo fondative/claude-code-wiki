@@ -106,7 +106,7 @@ No MCP server. Everything goes through the command line, in particular `docker c
 - When a stopped run is resumed, a failed agent is rerun along with every agent started after it: each agent must be replayable (it writes or rewrites its own file, never appends).
 
 ::: info In our project
-Analyzing the legacy features in parallel (13 simultaneous `legacy-feature-analyzer` agents, according to the lessons recorded in the `claude-code-parallel-agents` skill) fits in agents launched by a skill. Beyond that, a workflow would become useful. `/mod-migrate-feature` stays a skill because it stops several times for a human decision: see [Human Oversight](/en/guide/methodology#human-oversight). The pitfall to avoid when running agents in parallel: [Agents — WARN-005](/en/concepts/agents#warn-005).
+Analyzing the legacy features in parallel (13 simultaneous `legacy-feature-analyzer` agents, according to the lessons recorded in the `claude-code-parallel-agents` skill) fits in agents launched by a skill. Beyond that, a workflow would become useful. `/mod-migrate-feature` stays a skill because it stops several times for a human decision: see [Human oversight](/#humain) (FR). The pitfall to avoid when running agents in parallel: [Agents — WARN-005](/en/concepts/agents#warn-005).
 :::
 
 ## Which permission mode, at which step? {#which-permission-mode-at-which-step}
@@ -152,7 +152,6 @@ Most of the migration code is written by the **[executor](/en/reference/glossary
 
 - [Philosophy & Vision](/en/introduction/) — the three families (context, control, extension) and priority rules
 - [Pitfall catalog](/en/guide/warns) — common mistakes from every building block, by severity
-- [.claude/ Project Structure](/en/examples/project-structure) — the project's configuration file by file
 
 ---
 

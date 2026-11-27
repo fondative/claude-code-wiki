@@ -86,7 +86,7 @@ Migrate a command to a skill when:
 - Creating a new workflow
 
 ::: tip Migrating from `commands/` to `skills/`
-The migration is mechanical: `.claude/commands/dev/commit.md` becomes `.claude/skills/<name>/SKILL.md`, and the frontmatter is kept, **except `name:`, which must be removed**: a skill honors this field, and `name: commit` would expose `/commit`. Watch the **invocation name**: a skill takes the name of its folder (or of its `name` field), so `/dev:commit` will become `/dev-commit` (`skills/dev-commit/` folder) — remember to update CLAUDE.md and the rules that mention it. Before/after: [example 1](#example-1-dev-commit); strategy and steps chosen for the project: [Project commands](/en/examples/project-structure#project-commands).
+The migration is mechanical: `.claude/commands/dev/commit.md` becomes `.claude/skills/<name>/SKILL.md`, and the frontmatter is kept, **except `name:`, which must be removed**: a skill honors this field, and `name: commit` would expose `/commit`. Watch the **invocation name**: a skill takes the name of its folder (or of its `name` field), so `/dev:commit` will become `/dev-commit` (`skills/dev-commit/` folder) — remember to update CLAUDE.md and the rules that mention it. Before/after: [example 1](#example-1-dev-commit).
 :::
 
 ---
@@ -114,8 +114,6 @@ The project's 8 commands live in `.claude/commands/dev/` (6) and `.claude/comman
 |------|-------------------|--------------------|-------------------|----------------------------|
 | `dev/commit.md` | `/dev:commit` | `/dev:commit` | absent | `true` |
 | `dev/php-test.md` | `/dev:php-test` | `/dev:php-test` | absent | absent |
-
-The full list and the migration chosen for these files: [Project commands](/en/examples/project-structure#project-commands).
 
 What to read in it: the 8 files are 66 to 85 lines long and follow the same template; only `commit` uses `allowed-tools` and `` !`…` `` injection, the two reviews use `context: fork`; **none** declares `name:`, and only `commit` and `install-stack` reserve invocation for the user, tests and lint remaining runnable by Claude (see [WARN-006](#warn-006) and [WARN-007](#warn-007)).
 :::
@@ -499,7 +497,6 @@ A command accepts the same fields as a skill (`context: fork`, `agent`, `allowed
 
 ## Going further
 
-- [Project commands](/en/examples/project-structure#project-commands) — the project's 8 commands and their migration to skills
 - [Skills](/en/concepts/skills) — the recommended format for new workflows
 - [`commit-commands` plugin (Anthropic)](https://github.com/anthropics/claude-code/tree/main/plugins/commit-commands) — reference commands with context injection
 - [Official Documentation — Skills (Commands section)](https://code.claude.com/docs/en/skills) · [Interactive Mode](https://code.claude.com/docs/en/interactive-mode) · [Best practices](https://code.claude.com/docs/en/best-practices)

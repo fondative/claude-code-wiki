@@ -124,7 +124,7 @@ For a Bash command or a WebFetch domain, "Yes, and don't ask again" saves a rule
 What to take from it: `settings.json` holds the **actual paths**, not the CLAUDE.md PATHS aliases; renaming `php-legacy` must therefore also be carried over here (CLAUDE.md says so). `Edit(/output/**)` and `Edit(/legacy-wiki/**)` have a leading `/`: they start from the **project root**, not the current directory. `Bash(rm -rf *)` only blocks that exact form: the other forms are covered by the `block-rm.sh` hook.
 
 ::: info In our project: avoiding a dead rule
-A rule like `Edit(*-wiki/**)` would match **no folder** in the project (this site's wiki is named `wiki-claude-code/`, which doesn't end in `-wiki`) and would allow nothing. The project's rule targets the actual path of `WIKI_TARGET` (PATHS table): `Edit(/legacy-wiki/**)`.
+A rule like `Edit(*-wiki/**)` would match **no folder** in the project (this site's wiki is named `fonda-ai-coding/`, which doesn't end in `-wiki`) and would allow nothing. The project's rule targets the actual path of `WIKI_TARGET` (PATHS table): `Edit(/legacy-wiki/**)`.
 :::
 
 ### Sandbox with a project that runs everything through Docker? {#sandbox}

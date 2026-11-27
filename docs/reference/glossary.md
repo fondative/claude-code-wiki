@@ -1,288 +1,272 @@
-# Glossaire
-
-## A
-
-### Agent (subagent) {#agent}
-Instance spécialisée de Claude configurée dans `.claude/agents/`. Chaque agent a ses propres outils, modèle et instructions, et travaille dans un contexte isolé, sans accès à l'historique de conversation. Voir [Agents](/concepts/agents) et la [documentation officielle](https://code.claude.com/docs/en/sub-agents).
-
-### Agent SDK (Claude Agent SDK)
-Bibliothèque Python et TypeScript (ex-« Claude Code SDK ») qui expose les outils, la boucle agentique et la gestion de contexte de Claude Code pour construire ses propres agents. Voir [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview).
-
-### Agent Skills (standard)
-Standard ouvert initié par Anthropic pour définir un format portable de skills compatible avec plusieurs outils IA (Claude Code, Cursor, VS Code Copilot, Gemini CLI, etc.). Voir [Standard Agent Skills](https://agentskills.io/specification).
-
-### Agent Teams
-Fonctionnalité de coordination multi-agents où plusieurs sessions Claude Code collaborent sur des tâches différentes. Contrairement aux subagents (même session), les agent teams opèrent dans des sessions séparées.
-
-### AGENTS.md
-Fichier d'instructions au format partagé entre plusieurs outils IA. Claude Code le lit à la place de CLAUDE.md quand aucun `CLAUDE.md` / `CLAUDE.local.md` n'existe dans le dossier courant ou ses parents. Voir [CLAUDE.md](/concepts/claude-md).
-
-### Artifact
-Page web interactive (HTML) que Claude Code publie depuis la session vers une URL privée sur claude.ai, mise à jour au fil de la session et partageable. Voir [Artifacts](https://code.claude.com/docs/en/artifacts).
-
-### @import (`@chemin`)
-Syntaxe de CLAUDE.md pour inclure le contenu d'un autre fichier : `@chemin/vers/fichier.md` (relatif au fichier qui importe, ou absolu). Profondeur max : 4 niveaux d'imports imbriqués. Les imports hors du projet déclenchent une demande d'approbation. Voir [CLAUDE.md](/concepts/claude-md).
-
-### Auto mode
-[Mode de permission](#modes-de-permission) `auto` : un classifieur évalue les actions en arrière-plan et évite la plupart des demandes de confirmation, tout en bloquant les actions jugées risquées.
-
-### Auto-mémoire (auto memory) {#auto-memory}
-Notes que Claude écrit lui-même pour retenir des informations entre sessions, dans `~/.claude/projects/<projet>/memory/` (partagé entre les worktrees d'un dépôt) : un index `MEMORY.md` plus des fichiers thématiques. Au démarrage, seules les 200 premières lignes ou 25 Ko de `MEMORY.md` (le premier atteint) sont chargés. Activable/désactivable via `/memory` (`autoMemoryEnabled`). Voir [CLAUDE.md](/concepts/claude-md) et la [documentation officielle](https://code.claude.com/docs/en/memory).
-
-## B
-
-### Background agent (agent en arrière-plan)
-Subagent qui s'exécute sans bloquer la conversation ; Claude reçoit une notification à la fin. C'est le comportement par défaut ; `Ctrl+B` passe une tâche en cours en arrière-plan et `/tasks` liste le travail en cours. Voir [Parallélisme et séquence](/examples/pipeline#parallelisme-et-sequence).
-
-### --bare {#bare}
-Option de `claude -p` (mode non interactif) qui saute la découverte automatique des hooks, skills, commands, subagents, plugins, serveurs MCP, auto-mémoire et CLAUDE.md : seul ce qui est passé en ligne de commande s'applique. Recommandée pour les scripts et la CI. Voir [Hooks — WARN-008](/concepts/hooks#warn-008) et la [documentation officielle](https://code.claude.com/docs/en/headless).
-
-### Boucle qualité {#boucle-qualite}
-<span class="chez-nous">Chez nous</span> Mécanisme itératif où un agent juge (conformity-reporter) évalue la sortie d'un [executor](#executor). Si le score est inférieur à 80/100, l'executor est relancé avec les corrections. Une seule passe de correction, puis un rapport V2 : sous 80/100 en V2, intervention humaine. Voir [Pipeline](/examples/pipeline).
-
-### /btw
-Commande intégrée pour poser une question annexe sur la session sans l'ajouter à la conversation, préservant le contexte pour la tâche en cours.
-
-## C
-
-### Checkpoint (pipeline)
-<span class="chez-nous">Chez nous</span> Dans les pipelines du projet : point de vérification entre deux étapes. Vérifie l'existence et la validité des fichiers de sortie avant de passer à l'étape suivante. À ne pas confondre avec les [checkpoints de Claude Code](#checkpoint-rewind).
-
-### Checkpoint / Rewind {#checkpoint-rewind}
-Fonctionnalité de Claude Code qui enregistre l'état de la conversation et des fichiers modifiés par Claude, pour revenir à un point antérieur via `Esc` `Esc` ou `/rewind` (alias `/checkpoint`, `/undo`). Voir [Annuler une erreur : `/rewind` ou git ?](/concepts/which-mechanism#annuler-une-erreur-rewind-ou-git).
-
-### claudeMdExcludes {#claudemdexcludes}
-Setting (liste de motifs [glob](#glob) sur des chemins absolus) qui empêche Claude Code de charger certains fichiers CLAUDE.md, typiquement ceux d'autres équipes dans un monorepo. Se règle à n'importe quel niveau de settings (les listes se cumulent) ; le CLAUDE.md [managed](#managed) n'est pas excluable. Voir [CLAUDE.md](/concepts/claude-md) et la [documentation officielle](https://code.claude.com/docs/en/memory#exclude-specific-claude-md-files).
-
-### CLAUDE.md
-Fichier de mémoire persistante du projet, chargé automatiquement par Claude à chaque session. <span class="chez-nous">Chez nous</span> il sert de source unique de vérité pour les chemins. Voir [CLAUDE.md](/concepts/claude-md).
-
-### CLAUDE.local.md
-Variante personnelle de CLAUDE.md, à la racine du projet et à ajouter au `.gitignore`. Chargée en plus de CLAUDE.md, après lui (elle apparaît donc en dernier dans le contexte). Voir [CLAUDE.md](/concepts/claude-md).
-
-### Command (slash command)
-Fichier Markdown dans `.claude/commands/` invocable via `/nom` (un sous-dossier devient un préfixe : `dev/commit.md` → `/dev:commit`). Format historique fusionné avec les skills : même frontmatter (sauf `name` et `paths`), toujours fonctionnel. Voir [Commands](/concepts/commands) et [Commands du projet](/examples/project-structure#commands-du-projet).
-
-### Compaction {#compaction}
-Résumé automatique de la conversation quand la fenêtre de contexte approche de sa limite (ou à la demande avec `/compact [consignes]`). Les échanges sont remplacés par un résumé : une consigne donnée seulement dans la conversation peut se perdre, alors que le CLAUDE.md racine est relu depuis le disque. Voir [CLAUDE.md](/concepts/claude-md) et la [documentation officielle](https://code.claude.com/docs/en/memory#instructions-seem-lost-after-compact).
-
-### Context (fork)
-Option frontmatter `context: fork` qui exécute une skill dans un subagent isolé, sans accès à l'historique de conversation.
-
-### Conventional Commits
-Convention de format de messages de commit : `type(scope): description`. Types : feat, fix, refactor, docs, test, chore.
-
-## D
-
-### Dialogue de confiance (workspace trust) {#dialogue-de-confiance}
-Question posée au premier lancement de Claude Code dans un dossier : tant qu'on ne l'a pas accepté, les règles `allow` du `settings.json` projet, ses hooks et les serveurs de `.mcp.json` ne s'appliquent pas (les `deny` et `ask`, eux, s'appliquent toujours). `claude -p` n'affiche pas ce dialogue. Voir [Settings](/concepts/settings) et la [documentation officielle](https://code.claude.com/docs/en/permissions#project-allow-rules-and-workspace-trust).
-
-### disable-model-invocation
-Champ frontmatter qui empêche Claude de charger une skill automatiquement. Seul l'utilisateur peut l'invoquer via `/nom`.
-
-## E
-
-### Effort
-Niveau de réflexion que le modèle consacre à une tâche : `low`, `medium`, `high`, `xhigh`, `max` (selon le modèle). Réglable via `/effort`, le setting `effort` ou le champ frontmatter `effort` des agents et skills. Voir [Model configuration](https://code.claude.com/docs/en/model-config).
-
-### Exec form / shell form {#exec-form}
-Deux façons de lancer un hook de type `command`. **Exec form** (champ `args` présent) : l'exécutable est lancé directement avec `args` comme arguments, sans shell (pas de guillemets à gérer, pas d'expansion). **Shell form** (pas de `args`) : la chaîne `command` passe par un shell, donc pipes, `&&` et variables fonctionnent. Voir [Hooks](/concepts/hooks) et la [documentation officielle](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form).
-
-### Executor {#executor}
-<span class="chez-nous">Chez nous</span> Agent qui implémente les tâches planifiées en TDD (`backend-tasks-executor`, `frontend-tasks-executor`), puis dont la sortie est notée par le conformity-reporter dans la [boucle qualité](#boucle-qualite). Voir [Pipeline](/examples/pipeline).
-
-## F
-
-### Fable
-Famille de modèles Claude. Version actuelle : Fable 5.1 (`claude-fable-5-1`), alias `fable`. Voir [Model configuration](https://code.claude.com/docs/en/model-config).
-
-### Fast mode
-Configuration d'Opus orientée vitesse (réponses nettement plus rapides, coût par token plus élevé) — ce n'est pas un autre modèle. Basculer avec `/fast`. Voir [Fast mode](https://code.claude.com/docs/en/fast-mode).
-
-### front-design-conventions (skill)
-<span class="chez-nous">Chez nous</span> Skill passive définissant les conventions de design (rem/em/%, breakpoints, design tokens, checklist fidélité). Héritée par le frontend-tasks-executor pour le traitement conditionnel des fichiers Figma JSON. Voir [Skills](/concepts/skills).
-
-### Frontmatter {#frontmatter}
-Métadonnées YAML en début de fichier Markdown (entre deux lignes `---`). Configure le comportement des agents, skills, commands, rules et output styles (nom, description, outils, modèle, `paths`…). Voir [Skills](/concepts/skills) et la [référence officielle](https://code.claude.com/docs/en/skills#frontmatter-reference).
-
-## G
-
-### Glob {#glob}
-Motif de correspondance de chemins de fichiers : `*` remplace un nom (sans `/`), `**` un nombre quelconque de dossiers. Ex. : `src/**/*.ts` correspond à tous les fichiers TypeScript sous `src/`. Utilisé dans les rules (`paths:`), les permissions (`Edit(src/**)`) et `claudeMdExcludes`. Voir [Rules](/concepts/rules) et la [documentation officielle](https://code.claude.com/docs/en/permissions#wildcard-patterns).
-
-## H
-
-### Haiku
-Modèle Claude léger et rapide (version actuelle : Haiku 4.5, `claude-haiku-4-5-20251001`, alias `haiku`). Utilisé pour les tâches structurées : audit d'inventaire, diagnostics. Coût minimal.
-
-### headersHelper {#headershelper}
-Champ de configuration d'un serveur MCP distant (`http`, `sse`, `ws`) : une commande exécutée à chaque connexion qui affiche en JSON les en-têtes à envoyer (ex. `Authorization`). Le jeton est ainsi produit à la volée au lieu d'être écrit en clair dans la configuration. Voir [MCP](/concepts/mcp) et la [documentation officielle](https://code.claude.com/docs/en/mcp#use-dynamic-headers-for-custom-authentication).
-
-### Hook {#hook}
-Action exécutée automatiquement par Claude Code en réponse à un événement de son cycle de vie (avant/après un outil, à la soumission d'un prompt, à la fin d'un tour…). Plus de 30 événements (PreToolUse, PostToolUse, UserPromptSubmit, Stop, SubagentStop, SessionStart, PreCompact…). 5 types : `command`, `http`, `mcp_tool`, `prompt`, `agent`. C'est du code déterministe, pas une consigne. Voir [Hooks](/concepts/hooks) et la [documentation officielle](https://code.claude.com/docs/en/hooks).
-
-## I
-
-### /init
-Commande intégrée qui génère automatiquement un CLAUDE.md adapté au projet (analyse la structure, stack et commandes).
-
-### Injection de prompt (prompt injection) {#injection-de-prompt}
-Instructions malveillantes cachées dans un contenu que Claude lit (page web, fichier, issue, résultat d'outil MCP) pour détourner son comportement, par exemple lui faire exfiltrer un secret. Les défenses sont les [règles de permission](#regles-de-permission), le [sandbox](#sandbox) et les hooks de détection. Voir [Hooks — exemple anti-injection](/concepts/hooks#exemple-10-hook-anti-injection) et la [documentation officielle](https://code.claude.com/docs/en/security).
-
-### Injection dynamique (`` !`commande` ``) {#injection-dynamique}
-Syntaxe d'une skill ou d'une command : `` !`git diff --staged` `` exécute la commande shell avant l'envoi du prompt et remplace le placeholder par sa sortie. Claude reçoit donc le résultat, pas la commande. Désactivable par le setting `disableSkillShellExecution`. Voir [Skills](/concepts/skills) et [Commands](/concepts/commands).
-
-### InstructionsLoaded (hook event)
-Événement de hook déclenché à chaque chargement d'un fichier d'instructions (CLAUDE.md ou `.claude/rules/*.md`) : au démarrage, puis à chaque chargement à la demande (rule à `paths:` qui correspond, CLAUDE.md de sous-dossier, après compaction). Purement observationnel : il ne peut ni bloquer le chargement ni injecter de contexte ; il sert à la journalisation et à l'audit. Voir la [documentation officielle](https://code.claude.com/docs/en/hooks#instructionsloaded).
-
-## L
-
-### Launcher (skill launcher) {#skill-launcher}
-Skill invoquée manuellement via `/nom` (souvent avec `disable-model-invocation: true`) qui orchestre un workflow multi-étapes, en général en déléguant à plusieurs agents. S'oppose à la [skill passive](#skill-passive). Voir [Skills](/concepts/skills).
-
-### LLM-as-Judge {#llm-as-judge}
-Pattern où un agent, dans un contexte neuf, évalue la sortie d'un autre agent selon des critères explicites. <span class="chez-nous">Chez nous</span> le conformity-reporter note l'[executor](#executor) dans la boucle qualité de `/mod-migrate-feature` (seuil 80/100). Voir [Agents](/concepts/agents) et [Pipeline](/examples/pipeline).
-
-### /loop
-Skill intégrée qui répète un prompt à intervalle régulier tant que la session est ouverte (`/loop 5m <prompt>`) ; sans intervalle, Claude choisit lui-même le rythme. Pour une exécution planifiée dans le cloud, voir [Routine](#routine).
-
-### LSP {#lsp}
-Language Server Protocol : protocole standard des serveurs de langage (ceux qu'utilisent les éditeurs). Un plugin peut déclarer des serveurs LSP (`.lsp.json` ou champ `lspServers`) pour donner à Claude diagnostics et navigation dans le code (définitions, références). Voir [Plugins](/concepts/plugins) et la [documentation officielle](https://code.claude.com/docs/en/plugins-reference).
-
-## M
-
-### Managed (configuration managed) {#managed}
-Configuration déployée par l'organisation (fichier système, MDM ou console d'administration), qui s'applique à tous les utilisateurs et a priorité sur tous les autres niveaux : un utilisateur ne peut pas la contourner. Existe pour les settings et pour CLAUDE.md. Voir [Settings](/concepts/settings) et la [documentation officielle](https://code.claude.com/docs/en/permissions#managed-settings).
-
-### Managed Policy CLAUDE.md
-Fichier CLAUDE.md système déployé au niveau organisation. Emplacements : macOS `/Library/Application Support/ClaudeCode/CLAUDE.md`, Linux `/etc/claude-code/CLAUDE.md`, Windows `C:\Program Files\ClaudeCode\CLAUDE.md`. Non excluable via `claudeMdExcludes`. Voir [CLAUDE.md](/concepts/claude-md).
-
-### Manifeste (plugin.json) {#manifeste}
-Fichier `.claude-plugin/plugin.json` d'un plugin : métadonnées (nom, version, description…), options à demander à l'utilisateur (`userConfig`) et composants placés hors de leur emplacement par défaut. Voir [Plugins](/concepts/plugins) et la [référence officielle](https://code.claude.com/docs/en/plugins-reference).
-
-### Marketplace {#marketplace}
-Catalogue de plugins (fichier `.claude-plugin/marketplace.json` dans un dépôt git, à une URL ou dans un dossier local) ajouté avec `/plugin marketplace add`, depuis lequel on installe des plugins. Voir [Plugins](/concepts/plugins) et la [documentation officielle](https://code.claude.com/docs/en/plugin-marketplaces).
-
-### Matcher {#matcher}
-Filtre d'un hook qui précise sur quoi il se déclenche, en général le nom de l'outil : `"Bash"`, `"Edit|Write"`, `"mcp__github__.*"`. Absent ou `"*"` : le hook se déclenche à chaque occurrence de l'événement. Voir [Hooks](/concepts/hooks) et la [documentation officielle](https://code.claude.com/docs/en/hooks#matcher-patterns).
-
-### MCP (Model Context Protocol) {#mcp}
-Protocole standard qui connecte Claude à des outils et données externes (GitHub, base de données, navigateur…) via des serveurs ; leurs outils apparaissent sous la forme `mcp__<serveur>__<outil>`. Voir [MCP](/concepts/mcp) et la [documentation officielle](https://code.claude.com/docs/en/mcp).
-
-### /memory
-Commande intégrée pour éditer les fichiers CLAUDE.md (et CLAUDE.local.md), activer ou désactiver l'auto-mémoire et consulter ses entrées.
-
-### Mod
-Extension de l'interface de Claude Code (panneau, bandeau, status line, notification ou hook) écrite comme un plugin de « function hooks », rechargée à chaud. Claude Code en embarque quelques-uns, désactivables via `/plugin`. Voir [Plugins](/concepts/plugins).
-
-### mod-conformity-conventions (skill)
-<span class="chez-nous">Chez nous</span> Skill passive contenant la méthodologie de scoring, les templates de rapport de conformité, la gestion de versions des rapports et le format d'issues. Héritée par le conformity-reporter. Voir [Skills](/concepts/skills).
-
-### Modes de permission {#modes-de-permission}
-Niveau d'autonomie de Claude Code, changé avec `Shift+Tab` ou `--permission-mode` : `default` (confirmation), `acceptEdits` (éditions de fichiers sans confirmation), `plan` (lecture seule, voir [plan mode](#plan-mode)), `auto` (classifieur), `dontAsk` (refuse tout ce qui n'est pas pré-autorisé), `bypassPermissions` (aucune demande, environnements isolés uniquement). Voir [Quel mode de permission, à quelle étape ?](/concepts/which-mechanism#quel-mode-de-permission-a-quelle-etape) et la [documentation officielle](https://code.claude.com/docs/en/permission-modes).
-
-## O
-
-### OAuth {#oauth}
-Protocole d'autorisation standard. Pour un serveur MCP distant qui le gère, `/mcp` ouvre le navigateur pour se connecter ; Claude Code stocke et rafraîchit le jeton lui-même, sans qu'il apparaisse en clair dans la configuration. Voir [MCP](/concepts/mcp) et la [documentation officielle](https://code.claude.com/docs/en/mcp).
-
-### Opus
-Modèle Claude haut de gamme (version actuelle : Opus 5.5, `claude-opus-5-5`, alias `opus`). Utilisé pour l'analyse complexe, le raisonnement multi-étapes et la compréhension de code non documenté. Contexte étendu jusqu'à 1M tokens selon le modèle et le fournisseur.
-
-### Orchestrateur {#orchestrateur}
-Session principale (ou skill launcher qui s'y exécute) qui découpe le travail, lance les subagents, contrôle leurs sorties et enchaîne les étapes. Un subagent ne peut pas lancer d'autres subagents : l'orchestration reste dans la session principale. Voir [Agents](/concepts/agents) et [Pipeline](/examples/pipeline).
-
-### Output style {#output-style}
-Fichier Markdown (`.claude/output-styles/` ou `~/.claude/output-styles/`) qui définit le rôle, le ton et le format des réponses de Claude pour toute la session. Sélection via `/config` ou le setting `outputStyle`. Voir [Output styles](https://code.claude.com/docs/en/output-styles).
-
-## P
-
-### Passive (skill passive) {#skill-passive}
-Skill de conventions avec `user-invocable: false`, invisible dans le menu `/` : Claude la charge quand sa description correspond à la tâche, ou elle est préchargée dans un agent via son champ `skills:`. S'oppose au [skill launcher](#skill-launcher). Voir [Skills](/concepts/skills).
-
-### Plan mode {#plan-mode}
-[Mode de permission](#modes-de-permission) `plan` : Claude explore (lecture, commandes en lecture seule) et propose un plan à valider avant toute modification. Activable avec `/plan` ou `Shift+Tab`. Voir [Quel mode de permission, à quelle étape ?](/concepts/which-mechanism#quel-mode-de-permission-a-quelle-etape).
-
-### Plugin
-Package portable contenant skills, agents, hooks et/ou serveurs MCP dans un répertoire unique. Installé depuis un [marketplace](#marketplace) via `/plugin install <nom>@<marketplace>` (ou `claude plugin install`). Utilise un namespace `plugin-name:skill-name` pour éviter les conflits. Voir [Plugins](/concepts/plugins).
-
-### Plugin eval
-Commande `claude plugin eval` qui exécute un plugin sur une suite de cas de test (prompt réaliste + graders pass/fail : regex, appel d'outil, rubrique jugée par un modèle) et note les résultats. `claude plugin eval init` aide à créer la suite. Voir [Qualité et review](/examples/quality-review).
-
-### PreToolUse / PostToolUse
-Événements de hook. PreToolUse s'exécute avant l'action et peut la bloquer ; PostToolUse s'exécute après, pour journaliser, formater ou détecter un problème (ex. une [injection de prompt](#injection-de-prompt) dans le résultat) : il peut renvoyer un retour à Claude mais ne peut pas annuler l'action déjà faite.
-
-## R
-
-### Reference (fichier)
-Fichier de documentation détaillée associé à une skill, stocké dans `references/`. Chargé par Claude à la demande.
-
-### Règles de permission (allow / ask / deny) {#regles-de-permission}
-Listes de `settings.json` sous la forme `Outil` ou `Outil(spécificateur)`, ex. `Bash(npm run test *)`, `Edit(src/**)`. `deny` refuse toujours, `ask` demande confirmation, `allow` autorise sans demander ; elles sont évaluées dans l'ordre deny → ask → allow, donc un deny l'emporte toujours. Voir [Settings](/concepts/settings) et la [documentation officielle](https://code.claude.com/docs/en/permissions#permission-rule-syntax).
-
-### Routine {#routine}
-Configuration Claude Code enregistrée (prompt, dépôts, connecteurs) exécutée automatiquement sur l'infrastructure cloud d'Anthropic selon des déclencheurs (planification…), même ordinateur éteint. Créée via `/schedule`.
-
-### Rule {#rule}
-Fichier Markdown dans `.claude/rules/`. Sans `paths:` dans son frontmatter, il est chargé à chaque session comme CLAUDE.md ; avec `paths:`, son contenu n'est injecté que lorsque Claude manipule un fichier qui correspond au motif [glob](#glob). Voir [Rules](/concepts/rules) et la [documentation officielle](https://code.claude.com/docs/en/memory).
-
-## S
-
-### Sandbox {#sandbox}
-Isolation au niveau du système d'exploitation (fichiers et réseau) des commandes Bash et de leurs sous-processus (macOS, Linux, WSL2). Configuré dans `settings.json` (`sandbox`, avec `allowWrite`, `denyRead`, `allowedDomains`…). Voir [Settings](/concepts/settings#sandbox) et la [documentation officielle](https://code.claude.com/docs/en/sandboxing).
-
-### Scope {#scope}
-Portée d'une configuration, c'est-à-dire le fichier où elle est écrite et qui elle concerne. Settings : `managed`, `user` (`~/.claude/`), `project` (`.claude/settings.json`, versionné), `local` (`.claude/settings.local.json`, personnel). Serveurs MCP : `local` (par défaut, ce projet, privé, dans `~/.claude.json`), `project` (`.mcp.json`, partagé), `user` (tous vos projets). Voir [Settings](/concepts/settings), [MCP](/concepts/mcp) et la [documentation officielle](https://code.claude.com/docs/en/mcp#mcp-installation-scopes).
-
-### SendMessage
-Outil qui envoie un message à un autre agent (par ID ou nom), notamment pour **reprendre** un subagent terminé avec son contexte intact. Voir [Parallélisme et séquence](/examples/pipeline#parallelisme-et-sequence).
-
-### Settings (settings.json)
-Fichier de configuration des permissions, sandbox, modèle et hooks. 5 niveaux : managed > CLI > local > project > user. Voir [Settings](/concepts/settings).
-
-### settings.local.json
-Fichier de settings personnel (`.claude/settings.local.json`), ignoré par git. Idéal pour les préférences personnelles (modèle, langue) sans polluer le dépôt.
-
-### Skill {#skill}
-Dossier dans `.claude/skills/<nom>/` contenant un `SKILL.md` (frontmatter + instructions) et éventuellement des fichiers de référence et scripts. Seule sa description est chargée au départ ; le contenu complet l'est quand Claude ou l'utilisateur l'invoque. Peut être [passive](#skill-passive) (conventions) ou [launcher](#skill-launcher) (workflow). Voir [Skills](/concepts/skills) et la [documentation officielle](https://code.claude.com/docs/en/skills).
-
-### SKILL.md
-Fichier d'entrée obligatoire d'une skill. Contient le frontmatter de configuration et les instructions principales.
-
-### Sonnet
-Modèle Claude équilibré qualité/vitesse (version actuelle : Sonnet 5.5, `claude-sonnet-5-5`, alias `sonnet`). Utilisé pour l'implémentation, la planification et la review. Bon rapport coût/performance.
-
-### Source unique de vérité
-<span class="chez-nous">Chez nous</span> Principe selon lequel chaque information a un seul endroit de référence, évitant les duplications et contradictions : les chemins du projet ne sont définis que dans le tableau PATHS de CLAUDE.md.
-
-### Status line
-Barre personnalisable en bas de Claude Code, alimentée par un script shell qui reçoit les données de session en JSON (contexte, coût, branche git…). Configurable via `/statusline` ou le setting `statusLine`.
-
-### stdio {#stdio}
-Transport MCP local : Claude Code lance le serveur comme un processus sur la machine et dialogue avec lui par son entrée et sa sortie standard. S'oppose aux transports distants (`http`, `sse`, `ws`) où le serveur est joint par une URL. Voir [MCP](/concepts/mcp) et la [documentation officielle](https://code.claude.com/docs/en/mcp).
-
-## T
-
-### TDD (Test-Driven Development)
-Approche d'implémentation où les tests sont écrits avant le code : Red (test échoue) → Green (code passe) → Refactor.
-
-### Tool Search (ToolSearch) {#tool-search}
-Chargement différé des outils : seuls leurs noms sont chargés au départ, leur schéma complet n'est chargé qu'après appel à l'outil ToolSearch. Concerne les outils MCP (activé par défaut, `ENABLE_TOOL_SEARCH=false` pour le couper) mais aussi certains outils intégrés ; cela économise du contexte quand beaucoup d'outils sont connectés. Voir [MCP](/concepts/mcp) et la [documentation officielle](https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search).
-
-## U
-
-### user-invocable
-Champ frontmatter. `false` = la skill est invisible dans le menu `/`, seul Claude peut la charger.
-
-## V
-
-### Versioning (rapports)
-<span class="chez-nous">Chez nous</span> Convention de ne jamais écraser un rapport existant. Chaque nouvelle évaluation crée une version incrémentée : V1, V2, V3.
-
-## W
-
-### Workflow (dynamic workflow)
-Script JavaScript, écrit par Claude pour la tâche décrite, qui orchestre de nombreux subagents à la fois ; il s'exécute en arrière-plan pendant que la session reste disponible. Suivi via `/workflows`. Voir [Agent ou workflow ?](/concepts/which-mechanism#agent-ou-workflow).
-
-### Worktree
-Copie de travail git isolée (`git worktree`) dans laquelle Claude ou un subagent travaille sans toucher à la branche courante (champ agent `isolation: worktree`). Un worktree temporaire sans changement est nettoyé automatiquement. Voir [Parallélisme et séquence](/examples/pipeline#parallelisme-et-sequence).
+---
+layout: page
+title: "Glossaire"
+description: "Les 83 termes de Claude Code et de notre projet de modernisation, de A à W : une définition courte, la page Concepts qui détaille la brique et la documentation officielle."
+---
+
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
+<!-- Page générée depuis la planche validée (artifact « Planches menu Fonda-Code ») ; le texte reste ici, donc cherchable. -->
+<div class="fcx">
+<div class="fc th-light">
+<div class="body doc cx3">
+<main class="ct">
+<div class="crow"><p class="crumb"><a :href="withBase('/reference/glossary')">Référence</a><span aria-hidden="true">›</span><span>Glossaire</span></p><span class="pg"><span class="pg-a off" aria-hidden="true">‹</span><b>1 / 2</b><a class="pg-a" :href="withBase('/reference/cheatsheet')" aria-label="Page suivante : Cheatsheet">›</a></span></div>
+<header class="dh">
+<span class="chip"><i aria-hidden="true"></i>Référence · consultation · 83 termes de A à W</span>
+<h1 id="top">Glossaire<a class="header-anchor" href="#top" aria-hidden="true">#</a></h1>
+<p class="lead">Les <b>83 termes</b> de Claude Code et de notre projet de modernisation, rangés de A à W. Chaque fiche donne une définition courte, puis renvoie à la page Concepts qui détaille la brique et à la documentation officielle.</p>
+<div class="retain">
+<p class="retain-h">À retenir</p>
+<ol>
+<li><b>Entrez par la lettre</b> : la barre ci-dessous mène à chaque lettre, et chaque terme a son propre lien, celui qu'utilisent les pages du wiki.</li>
+<li><b>Le badge <span class="hm-t">Chez nous</span>signale une convention du projet</b> de modernisation, pas une fonctionnalité de Claude Code.</li>
+<li><b>La pastille donne la famille</b> : <span class="gl-f gl-ctx">Contexte</span> ce que Claude lit, <span class="gl-f gl-ctl">Contrôle</span> ce que Claude Code impose, <span class="gl-f gl-ext">Extension</span> ce qui ajoute des capacités.</li>
+</ol>
+</div>
+</header>
+<nav class="gl-az" id="lettres" aria-label="Accès par lettre">
+<p class="gl-az-h">Accès par lettre</p>
+<div class="gl-az-l">
+<a href="#a">A<small>9</small></a>
+<a href="#b">B<small>4</small></a>
+<a href="#c">C<small>9</small></a>
+<a href="#d">D<small>2</small></a>
+<a href="#e">E<small>3</small></a>
+<a href="#f">F<small>4</small></a>
+<a href="#g">G<small>1</small></a>
+<a href="#h">H<small>3</small></a>
+<a href="#i">I<small>4</small></a>
+<span class="gl-off" aria-hidden="true">J</span>
+<span class="gl-off" aria-hidden="true">K</span>
+<a href="#l">L<small>4</small></a>
+<a href="#m">M<small>10</small></a>
+<span class="gl-off" aria-hidden="true">N</span>
+<a href="#o">O<small>4</small></a>
+<a href="#p">P<small>5</small></a>
+<span class="gl-off" aria-hidden="true">Q</span>
+<a href="#r">R<small>4</small></a>
+<a href="#s">S<small>11</small></a>
+<a href="#t">T<small>2</small></a>
+<a href="#u">U<small>1</small></a>
+<a href="#v">V<small>1</small></a>
+<a href="#w">W<small>2</small></a>
+<span class="gl-off" aria-hidden="true">X</span>
+<span class="gl-off" aria-hidden="true">Y</span>
+<span class="gl-off" aria-hidden="true">Z</span>
+</div>
+<p class="gl-lg"><span class="gl-f gl-ctx">Contexte</span><span class="gl-f gl-ctl">Contrôle</span><span class="gl-f gl-ext">Extension</span><span class="hm-t">Chez nous</span><span class="gl-lg-x">lien externe : documentation officielle ou référence</span></p>
+</nav>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="a">A<a class="header-anchor" href="#a" aria-hidden="true">#</a></h2><span class="gl-n">9 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="agent"><div class="gl-k"><h3 id="agent">Agent<a class="header-anchor" href="#agent" aria-hidden="true">#</a></h3><small>subagent</small><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Instance spécialisée de Claude configurée dans <code>.claude/agents/</code>. Chaque agent a ses propres outils, modèle et instructions, et travaille dans un contexte isolé, sans accès à l'historique de conversation.</p><p class="gl-v">Voir <a :href="withBase('/concepts/agents')">Agents</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/sub-agents">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="agent-sdk-claude-agent-sdk"><div class="gl-k"><h3 id="agent-sdk">Agent SDK<a class="header-anchor" href="#agent-sdk" aria-hidden="true">#</a></h3><small>Claude Agent SDK</small></div><div class="gl-d"><p>Bibliothèque Python et TypeScript (ex-« Claude Code SDK ») qui expose les outils, la boucle agentique et la gestion de contexte de Claude Code pour construire ses propres agents.</p><p class="gl-v">Voir <a class="gl-x" href="https://code.claude.com/docs/en/agent-sdk/overview">Agent SDK</a>.</p></div></div>
+<div class="gl-t" id="agent-skills-standard"><div class="gl-k"><h3 id="agent-skills">Agent Skills<a class="header-anchor" href="#agent-skills" aria-hidden="true">#</a></h3><small>standard</small></div><div class="gl-d"><p>Standard ouvert initié par Anthropic pour définir un format portable de skills compatible avec plusieurs outils IA (Claude Code, Cursor, VS Code Copilot, Gemini CLI, etc.).</p><p class="gl-v">Voir <a class="gl-x" href="https://agentskills.io/specification">Standard Agent Skills</a>.</p></div></div>
+<div class="gl-t" id="agent-teams"><div class="gl-k"><h3 id="agent-teams">Agent Teams<a class="header-anchor" href="#agent-teams" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Fonctionnalité de coordination multi-agents où plusieurs sessions Claude Code collaborent sur des tâches différentes. Contrairement aux subagents (même session), les agent teams opèrent dans des sessions séparées.</p></div></div>
+<div class="gl-t" id="agents-md"><div class="gl-k"><h3 id="agents-md"><code>AGENTS.md</code><a class="header-anchor" href="#agents-md" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Fichier d'instructions au format partagé entre plusieurs outils IA. Claude Code le lit à la place de CLAUDE.md quand aucun <code>CLAUDE.md</code> / <code>CLAUDE.local.md</code> n'existe dans le dossier courant ou ses parents.</p><p class="gl-v">Voir <a :href="withBase('/concepts/claude-md')">CLAUDE.md</a>.</p></div></div>
+<div class="gl-t" id="artifact"><div class="gl-k"><h3 id="artifact">Artifact<a class="header-anchor" href="#artifact" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Page web interactive (HTML) que Claude Code publie depuis la session vers une URL privée sur claude.ai, mise à jour au fil de la session et partageable.</p><p class="gl-v">Voir <a class="gl-x" href="https://code.claude.com/docs/en/artifacts">Artifacts</a>.</p></div></div>
+<div class="gl-t" id="import-chemin"><div class="gl-k"><h3 id="import"><code>@import</code><a class="header-anchor" href="#import" aria-hidden="true">#</a></h3><small><code>@chemin</code></small><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Syntaxe de CLAUDE.md pour inclure le contenu d'un autre fichier : <code class="p">@chemin/vers/fichier.md</code> (relatif au fichier qui importe, ou absolu). Profondeur max : 4 niveaux d'imports imbriqués. Les imports hors du projet déclenchent une demande d'approbation.</p><p class="gl-v">Voir <a :href="withBase('/concepts/claude-md')">CLAUDE.md</a>.</p></div></div>
+<div class="gl-t" id="auto-mode"><div class="gl-k"><h3 id="auto-mode">Auto mode<a class="header-anchor" href="#auto-mode" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p><a href="#modes-de-permission">Mode de permission</a> <code>auto</code> : un classifieur évalue les actions en arrière-plan et évite la plupart des demandes de confirmation, tout en bloquant les actions jugées risquées.</p></div></div>
+<div class="gl-t" id="auto-memory"><div class="gl-k"><h3 id="auto-memoire">Auto-mémoire<a class="header-anchor" href="#auto-memoire" aria-hidden="true">#</a></h3><small>auto memory</small><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Notes que Claude écrit lui-même pour retenir des informations entre sessions, dans <code class="p">~/.claude/projects/&lt;projet&gt;/memory/</code> (partagé entre les worktrees d'un dépôt) : un index <code>MEMORY.md</code> plus des fichiers thématiques. Au démarrage, seules les 200 premières lignes ou 25 Ko de <code>MEMORY.md</code> (le premier atteint) sont chargés. Activable/désactivable via <code>/memory</code> (<code>autoMemoryEnabled</code>).</p><p class="gl-v">Voir <a :href="withBase('/concepts/claude-md')">CLAUDE.md</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/memory">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="b">B<a class="header-anchor" href="#b" aria-hidden="true">#</a></h2><span class="gl-n">4 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="background-agent-agent-en-arriere-plan"><div class="gl-k"><h3 id="background-agent">Background agent<a class="header-anchor" href="#background-agent" aria-hidden="true">#</a></h3><small>agent en arrière-plan</small><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Subagent qui s'exécute sans bloquer la conversation ; Claude reçoit une notification à la fin. C'est le comportement par défaut ; <code>Ctrl+B</code> passe une tâche en cours en arrière-plan et <code>/tasks</code> liste le travail en cours.</p></div></div>
+<div class="gl-t" id="bare"><div class="gl-k"><h3 id="bare"><code>--bare</code><a class="header-anchor" href="#bare" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Option de <code class="w">claude -p</code> (mode non interactif) qui saute la découverte automatique des hooks, skills, commands, subagents, plugins, serveurs MCP, auto-mémoire et CLAUDE.md : seul ce qui est passé en ligne de commande s'applique. Recommandée pour les scripts et la CI.</p><p class="gl-v">Voir <a :href="withBase('/concepts/hooks#warn-008')">Hooks, WARN-008</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/headless">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="boucle-qualite"><div class="gl-k"><h3 id="boucle-qualite">Boucle qualité<a class="header-anchor" href="#boucle-qualite" aria-hidden="true">#</a></h3></div><div class="gl-d"><p><span class="hm-t">Chez nous</span>Mécanisme itératif où un agent juge (conformity-reporter) évalue la sortie d'un <a href="#executor">executor</a>. Si le score est inférieur à 80/100, l'executor est relancé avec les corrections. Une seule passe de correction, puis un rapport V2 : sous 80/100 en V2, intervention humaine.</p><p class="gl-v">Voir <a href="#llm-as-judge">LLM-as-Judge</a> et <a href="#versioning-rapports">Versioning (rapports)</a>.</p></div></div>
+<div class="gl-t" id="btw"><div class="gl-k"><h3 id="btw"><code>/btw</code><a class="header-anchor" href="#btw" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Commande intégrée pour poser une question annexe sur la session sans l'ajouter à la conversation, préservant le contexte pour la tâche en cours.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="c">C<a class="header-anchor" href="#c" aria-hidden="true">#</a></h2><span class="gl-n">9 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="checkpoint-pipeline"><div class="gl-k"><h3 id="checkpoint">Checkpoint<a class="header-anchor" href="#checkpoint" aria-hidden="true">#</a></h3><small>pipeline</small></div><div class="gl-d"><p><span class="hm-t">Chez nous</span>Dans les pipelines du projet : point de vérification entre deux étapes. Vérifie l'existence et la validité des fichiers de sortie avant de passer à l'étape suivante. À ne pas confondre avec les <a href="#checkpoint-rewind">checkpoints de Claude Code</a>.</p></div></div>
+<div class="gl-t" id="checkpoint-rewind"><div class="gl-k"><h3 id="checkpoint-rewind">Checkpoint / Rewind<a class="header-anchor" href="#checkpoint-rewind" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Fonctionnalité de Claude Code qui enregistre l'état de la conversation et des fichiers modifiés par Claude, pour revenir à un point antérieur via <code>Esc</code> <code>Esc</code> ou <code>/rewind</code> (alias <code>/checkpoint</code>, <code>/undo</code>).</p><p class="gl-v">Voir <a :href="withBase('/concepts/which-mechanism#annuler-une-erreur-rewind-ou-git')">Annuler une erreur : <code>/rewind</code> ou git ?</a>.</p></div></div>
+<div class="gl-t" id="claudemdexcludes"><div class="gl-k"><h3 id="claudemdexcludes"><code>claudeMdExcludes</code><a class="header-anchor" href="#claudemdexcludes" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Setting (liste de motifs <a href="#glob">glob</a> sur des chemins absolus) qui empêche Claude Code de charger certains fichiers CLAUDE.md, typiquement ceux d'autres équipes dans un monorepo. Se règle à n'importe quel niveau de settings (les listes se cumulent) ; le CLAUDE.md <a href="#managed">managed</a> n'est pas excluable.</p><p class="gl-v">Voir <a :href="withBase('/concepts/claude-md')">CLAUDE.md</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/memory#exclude-specific-claude-md-files">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="claude-md"><div class="gl-k"><h3 id="claude-md"><code>CLAUDE.md</code><a class="header-anchor" href="#claude-md" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Fichier de mémoire persistante du projet, chargé automatiquement par Claude à chaque session. <span class="hm-t">Chez nous</span>il sert de <a href="#source-unique-de-verite">source unique de vérité</a> pour les chemins.</p><p class="gl-v">Voir <a :href="withBase('/concepts/claude-md')">CLAUDE.md</a>.</p></div></div>
+<div class="gl-t" id="claude-local-md"><div class="gl-k"><h3 id="claude-local-md"><code>CLAUDE.local.md</code><a class="header-anchor" href="#claude-local-md" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Variante personnelle de CLAUDE.md, à la racine du projet et à ajouter au <code>.gitignore</code>. Chargée en plus de CLAUDE.md, après lui (elle apparaît donc en dernier dans le contexte).</p><p class="gl-v">Voir <a :href="withBase('/concepts/claude-md')">CLAUDE.md</a>.</p></div></div>
+<div class="gl-t" id="command-slash-command"><div class="gl-k"><h3 id="command">Command<a class="header-anchor" href="#command" aria-hidden="true">#</a></h3><small>slash command</small><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Fichier Markdown dans <code>.claude/commands/</code> invocable via <code>/nom</code> (un sous-dossier devient un préfixe : <code>dev/commit.md</code> → <code>/dev:commit</code>). Format historique fusionné avec les skills : même frontmatter (sauf <code>name</code> et <code>paths</code>), toujours fonctionnel.</p><p class="gl-v">Voir <a :href="withBase('/concepts/commands')">Commands</a>.</p></div></div>
+<div class="gl-t" id="compaction"><div class="gl-k"><h3 id="compaction">Compaction<a class="header-anchor" href="#compaction" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Résumé automatique de la conversation quand la fenêtre de contexte approche de sa limite (ou à la demande avec <code class="w">/compact [consignes]</code>). Les échanges sont remplacés par un résumé : une consigne donnée seulement dans la conversation peut se perdre, alors que le CLAUDE.md racine est relu depuis le disque.</p><p class="gl-v">Voir <a :href="withBase('/concepts/claude-md')">CLAUDE.md</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/memory#instructions-seem-lost-after-compact">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="context-fork"><div class="gl-k"><h3 id="context">Context<a class="header-anchor" href="#context" aria-hidden="true">#</a></h3><small>fork</small><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Option frontmatter <code class="w">context: fork</code> qui exécute une skill dans un subagent isolé, sans accès à l'historique de conversation.</p></div></div>
+<div class="gl-t" id="conventional-commits"><div class="gl-k"><h3 id="conventional-commits">Conventional Commits<a class="header-anchor" href="#conventional-commits" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Convention de format de messages de commit : <code class="w">type(scope): description</code>. Types : feat, fix, refactor, docs, test, chore.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="d">D<a class="header-anchor" href="#d" aria-hidden="true">#</a></h2><span class="gl-n">2 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="dialogue-de-confiance"><div class="gl-k"><h3 id="dialogue-de-confiance">Dialogue de confiance<a class="header-anchor" href="#dialogue-de-confiance" aria-hidden="true">#</a></h3><small>workspace trust</small><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Question posée au premier lancement de Claude Code dans un dossier : tant qu'on ne l'a pas accepté, les règles <code>allow</code> du <code>settings.json</code> projet, ses hooks et les serveurs de <code>.mcp.json</code> ne s'appliquent pas (les <code>deny</code> et <code>ask</code>, eux, s'appliquent toujours). <code class="w">claude -p</code> n'affiche pas ce dialogue.</p><p class="gl-v">Voir <a :href="withBase('/concepts/settings')">Settings</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/permissions#project-allow-rules-and-workspace-trust">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="disable-model-invocation"><div class="gl-k"><h3 id="disable-model-invocation"><code>disable-model-invocation</code><a class="header-anchor" href="#disable-model-invocation" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Champ frontmatter qui empêche Claude de charger une skill automatiquement. Seul l'utilisateur peut l'invoquer via <code>/nom</code>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="e">E<a class="header-anchor" href="#e" aria-hidden="true">#</a></h2><span class="gl-n">3 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="effort"><div class="gl-k"><h3 id="effort">Effort<a class="header-anchor" href="#effort" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Niveau de réflexion que le modèle consacre à une tâche : <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code> (selon le modèle). Réglable via <code>/effort</code>, le setting <code>effort</code> ou le champ frontmatter <code>effort</code> des agents et skills.</p><p class="gl-v">Voir <a class="gl-x" href="https://code.claude.com/docs/en/model-config">Model configuration</a>.</p></div></div>
+<div class="gl-t" id="exec-form"><div class="gl-k"><h3 id="exec-form-shell-form">Exec form / shell form<a class="header-anchor" href="#exec-form-shell-form" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Deux façons de lancer un hook de type <code>command</code>. <b>Exec form</b> (champ <code>args</code> présent) : l'exécutable est lancé directement avec <code>args</code> comme arguments, sans shell (pas de guillemets à gérer, pas d'expansion). <b>Shell form</b> (pas de <code>args</code>) : la chaîne <code>command</code> passe par un shell, donc pipes, <code>&amp;&amp;</code> et variables fonctionnent.</p><p class="gl-v">Voir <a :href="withBase('/concepts/hooks')">Hooks</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/hooks#exec-form-and-shell-form">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="executor"><div class="gl-k"><h3 id="executor">Executor<a class="header-anchor" href="#executor" aria-hidden="true">#</a></h3></div><div class="gl-d"><p><span class="hm-t">Chez nous</span>Agent qui implémente les tâches planifiées en TDD (<code>backend-tasks-executor</code>, <code>frontend-tasks-executor</code>), puis dont la sortie est notée par le conformity-reporter dans la <a href="#boucle-qualite">boucle qualité</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="f">F<a class="header-anchor" href="#f" aria-hidden="true">#</a></h2><span class="gl-n">4 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="fable"><div class="gl-k"><h3 id="fable">Fable<a class="header-anchor" href="#fable" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Famille de modèles Claude. Version actuelle : Fable 5.1 (<code>claude-fable-5-1</code>), alias <code>fable</code>.</p><p class="gl-v">Voir <a class="gl-x" href="https://code.claude.com/docs/en/model-config">Model configuration</a>.</p></div></div>
+<div class="gl-t" id="fast-mode"><div class="gl-k"><h3 id="fast-mode">Fast mode<a class="header-anchor" href="#fast-mode" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Configuration d'Opus orientée vitesse (réponses nettement plus rapides, coût par token plus élevé). Ce n'est pas un autre modèle. Basculer avec <code>/fast</code>.</p><p class="gl-v">Voir <a class="gl-x" href="https://code.claude.com/docs/en/fast-mode">Fast mode</a>.</p></div></div>
+<div class="gl-t" id="front-design-conventions-skill"><div class="gl-k"><h3 id="front-design-conventions">front-design-conventions<a class="header-anchor" href="#front-design-conventions" aria-hidden="true">#</a></h3><small>skill</small></div><div class="gl-d"><p><span class="hm-t">Chez nous</span>Skill passive définissant les conventions de design (rem/em/%, breakpoints, design tokens, checklist fidélité). Héritée par le frontend-tasks-executor pour le traitement conditionnel des fichiers Figma JSON.</p><p class="gl-v">Voir <a :href="withBase('/concepts/skills')">Skills</a>.</p></div></div>
+<div class="gl-t" id="frontmatter"><div class="gl-k"><h3 id="frontmatter">Frontmatter<a class="header-anchor" href="#frontmatter" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Métadonnées YAML en début de fichier Markdown (entre deux lignes <code>---</code>). Configure le comportement des agents, skills, commands, rules et output styles (nom, description, outils, modèle, <code>paths</code>…).</p><p class="gl-v">Voir <a :href="withBase('/concepts/skills')">Skills</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/skills#frontmatter-reference">référence officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="g">G<a class="header-anchor" href="#g" aria-hidden="true">#</a></h2><span class="gl-n">1 terme</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="glob"><div class="gl-k"><h3 id="glob">Glob<a class="header-anchor" href="#glob" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Motif de correspondance de chemins de fichiers : <code>*</code> remplace un nom (sans <code>/</code>), <code>**</code> un nombre quelconque de dossiers. Ex. : <code>src/**/*.ts</code> correspond à tous les fichiers TypeScript sous <code>src/</code>. Utilisé dans les rules (<code>paths:</code>), les permissions (<code>Edit(src/**)</code>) et <code>claudeMdExcludes</code>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/rules')">Rules</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/permissions#wildcard-patterns">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="h">H<a class="header-anchor" href="#h" aria-hidden="true">#</a></h2><span class="gl-n">3 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="haiku"><div class="gl-k"><h3 id="haiku">Haiku<a class="header-anchor" href="#haiku" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Modèle Claude léger et rapide (version actuelle : Haiku 4.5, <code>claude-haiku-4-5-20251001</code>, alias <code>haiku</code>). Utilisé pour les tâches structurées : audit d'inventaire, diagnostics. Coût minimal.</p></div></div>
+<div class="gl-t" id="headershelper"><div class="gl-k"><h3 id="headershelper"><code>headersHelper</code><a class="header-anchor" href="#headershelper" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Champ de configuration d'un serveur MCP distant (<code>http</code>, <code>sse</code>, <code>ws</code>) : une commande exécutée à chaque connexion qui affiche en JSON les en-têtes à envoyer (ex. <code>Authorization</code>). Le jeton est ainsi produit à la volée au lieu d'être écrit en clair dans la configuration.</p><p class="gl-v">Voir <a :href="withBase('/concepts/mcp')">MCP</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/mcp#use-dynamic-headers-for-custom-authentication">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="hook"><div class="gl-k"><h3 id="hook">Hook<a class="header-anchor" href="#hook" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Action exécutée automatiquement par Claude Code en réponse à un événement de son cycle de vie (avant/après un outil, à la soumission d'un prompt, à la fin d'un tour…). Plus de 30 événements (PreToolUse, PostToolUse, UserPromptSubmit, Stop, SubagentStop, SessionStart, PreCompact…). 5 types : <code>command</code>, <code>http</code>, <code>mcp_tool</code>, <code>prompt</code>, <code>agent</code>. C'est du code déterministe, pas une consigne.</p><p class="gl-v">Voir <a :href="withBase('/concepts/hooks')">Hooks</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/hooks">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="i">I<a class="header-anchor" href="#i" aria-hidden="true">#</a></h2><span class="gl-n">4 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="init"><div class="gl-k"><h3 id="init"><code>/init</code><a class="header-anchor" href="#init" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Commande intégrée qui génère automatiquement un CLAUDE.md adapté au projet (analyse la structure, stack et commandes).</p></div></div>
+<div class="gl-t" id="injection-de-prompt"><div class="gl-k"><h3 id="injection-de-prompt">Injection de prompt<a class="header-anchor" href="#injection-de-prompt" aria-hidden="true">#</a></h3><small>prompt injection</small></div><div class="gl-d"><p>Instructions malveillantes cachées dans un contenu que Claude lit (page web, fichier, issue, résultat d'outil MCP) pour détourner son comportement, par exemple lui faire exfiltrer un secret. Les défenses sont les <a href="#regles-de-permission">règles de permission</a>, le <a href="#sandbox">sandbox</a> et les hooks de détection.</p><p class="gl-v">Voir <a :href="withBase('/concepts/hooks#exemple-10-hook-anti-injection')">Hooks, exemple anti-injection</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/security">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="injection-dynamique"><div class="gl-k"><h3 id="injection-dynamique">Injection dynamique<a class="header-anchor" href="#injection-dynamique" aria-hidden="true">#</a></h3><small><code>!`commande`</code></small><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Syntaxe d'une skill ou d'une command : <code class="w">!`git diff --staged`</code> exécute la commande shell avant l'envoi du prompt et remplace le placeholder par sa sortie. Claude reçoit donc le résultat, pas la commande. Désactivable par le setting <code>disableSkillShellExecution</code>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/skills')">Skills</a> et <a :href="withBase('/concepts/commands')">Commands</a>.</p></div></div>
+<div class="gl-t" id="instructionsloaded-hook-event"><div class="gl-k"><h3 id="instructionsloaded">InstructionsLoaded<a class="header-anchor" href="#instructionsloaded" aria-hidden="true">#</a></h3><small>hook event</small><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Événement de hook déclenché à chaque chargement d'un fichier d'instructions (CLAUDE.md ou <code>.claude/rules/*.md</code>) : au démarrage, puis à chaque chargement à la demande (rule à <code>paths:</code> qui correspond, CLAUDE.md de sous-dossier, après compaction). Purement observationnel : il ne peut ni bloquer le chargement ni injecter de contexte ; il sert à la journalisation et à l'audit.</p><p class="gl-v">Voir la <a class="gl-x" href="https://code.claude.com/docs/en/hooks#instructionsloaded">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="l">L<a class="header-anchor" href="#l" aria-hidden="true">#</a></h2><span class="gl-n">4 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="skill-launcher"><div class="gl-k"><h3 id="launcher">Launcher<a class="header-anchor" href="#launcher" aria-hidden="true">#</a></h3><small>skill launcher</small><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Skill invoquée manuellement via <code>/nom</code> (souvent avec <code class="w">disable-model-invocation: true</code>) qui orchestre un workflow multi-étapes, en général en déléguant à plusieurs agents. S'oppose à la <a href="#skill-passive">skill passive</a>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/skills')">Skills</a>.</p></div></div>
+<div class="gl-t" id="llm-as-judge"><div class="gl-k"><h3 id="llm-as-judge">LLM-as-Judge<a class="header-anchor" href="#llm-as-judge" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Pattern où un agent, dans un contexte neuf, évalue la sortie d'un autre agent selon des critères explicites. <span class="hm-t">Chez nous</span>le conformity-reporter note l'<a href="#executor">executor</a> dans la boucle qualité de <code>/mod-migrate-feature</code> (seuil 80/100).</p><p class="gl-v">Voir <a :href="withBase('/concepts/agents')">Agents</a>.</p></div></div>
+<div class="gl-t" id="loop"><div class="gl-k"><h3 id="loop"><code>/loop</code><a class="header-anchor" href="#loop" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Skill intégrée qui répète un prompt à intervalle régulier tant que la session est ouverte (<code class="w">/loop 5m &lt;prompt&gt;</code>) ; sans intervalle, Claude choisit lui-même le rythme. Pour une exécution planifiée dans le cloud, voir <a href="#routine">Routine</a>.</p></div></div>
+<div class="gl-t" id="lsp"><div class="gl-k"><h3 id="lsp">LSP<a class="header-anchor" href="#lsp" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Language Server Protocol : protocole standard des serveurs de langage (ceux qu'utilisent les éditeurs). Un plugin peut déclarer des serveurs LSP (<code>.lsp.json</code> ou champ <code>lspServers</code>) pour donner à Claude diagnostics et navigation dans le code (définitions, références).</p><p class="gl-v">Voir <a :href="withBase('/concepts/plugins')">Plugins</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/plugins-reference">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="m">M<a class="header-anchor" href="#m" aria-hidden="true">#</a></h2><span class="gl-n">10 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="managed"><div class="gl-k"><h3 id="managed">Managed<a class="header-anchor" href="#managed" aria-hidden="true">#</a></h3><small>configuration managed</small><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Configuration déployée par l'organisation (fichier système, MDM ou console d'administration), qui s'applique à tous les utilisateurs et a priorité sur tous les autres niveaux : un utilisateur ne peut pas la contourner. Existe pour les settings et pour CLAUDE.md.</p><p class="gl-v">Voir <a :href="withBase('/concepts/settings')">Settings</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/permissions#managed-settings">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="managed-policy-claude-md"><div class="gl-k"><h3 id="managed-policy-claude-md">Managed Policy CLAUDE.md<a class="header-anchor" href="#managed-policy-claude-md" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Fichier CLAUDE.md système déployé au niveau organisation. Emplacements : macOS <code class="p">/Library/Application Support/ClaudeCode/CLAUDE.md</code>, Linux <code class="p">/etc/claude-code/CLAUDE.md</code>, Windows <code class="p">C:\Program Files\ClaudeCode\CLAUDE.md</code>. Non excluable via <code>claudeMdExcludes</code>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/claude-md')">CLAUDE.md</a>.</p></div></div>
+<div class="gl-t" id="manifeste"><div class="gl-k"><h3 id="manifeste">Manifeste<a class="header-anchor" href="#manifeste" aria-hidden="true">#</a></h3><small><code>plugin.json</code></small><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Fichier <code class="p">.claude-plugin/plugin.json</code> d'un plugin : métadonnées (nom, version, description…), options à demander à l'utilisateur (<code>userConfig</code>) et composants placés hors de leur emplacement par défaut.</p><p class="gl-v">Voir <a :href="withBase('/concepts/plugins')">Plugins</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/plugins-reference">référence officielle</a>.</p></div></div>
+<div class="gl-t" id="marketplace"><div class="gl-k"><h3 id="marketplace">Marketplace<a class="header-anchor" href="#marketplace" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Catalogue de plugins (fichier <code class="p">.claude-plugin/marketplace.json</code> dans un dépôt git, à une URL ou dans un dossier local) ajouté avec <code class="w">/plugin marketplace add</code>, depuis lequel on installe des plugins.</p><p class="gl-v">Voir <a :href="withBase('/concepts/plugins')">Plugins</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/plugin-marketplaces">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="matcher"><div class="gl-k"><h3 id="matcher">Matcher<a class="header-anchor" href="#matcher" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Filtre d'un hook qui précise sur quoi il se déclenche, en général le nom de l'outil : <code>"Bash"</code>, <code>"Edit|Write"</code>, <code>"mcp__github__.*"</code>. Absent ou <code>"*"</code> : le hook se déclenche à chaque occurrence de l'événement.</p><p class="gl-v">Voir <a :href="withBase('/concepts/hooks')">Hooks</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/hooks#matcher-patterns">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="mcp"><div class="gl-k"><h3 id="mcp">MCP<a class="header-anchor" href="#mcp" aria-hidden="true">#</a></h3><small>Model Context Protocol</small><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Protocole standard qui connecte Claude à des outils et données externes (GitHub, base de données, navigateur…) via des serveurs ; leurs outils apparaissent sous la forme <code>mcp__&lt;serveur&gt;__&lt;outil&gt;</code>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/mcp')">MCP</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/mcp">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="memory"><div class="gl-k"><h3 id="memory"><code>/memory</code><a class="header-anchor" href="#memory" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Commande intégrée pour éditer les fichiers CLAUDE.md (et CLAUDE.local.md), activer ou désactiver l'auto-mémoire et consulter ses entrées.</p></div></div>
+<div class="gl-t" id="mod"><div class="gl-k"><h3 id="mod">Mod<a class="header-anchor" href="#mod" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Extension de l'interface de Claude Code (panneau, bandeau, status line, notification ou hook) écrite comme un plugin de « function hooks », rechargée à chaud. Claude Code en embarque quelques-uns, désactivables via <code>/plugin</code>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/plugins')">Plugins</a>.</p></div></div>
+<div class="gl-t" id="mod-conformity-conventions-skill"><div class="gl-k"><h3 id="mod-conformity-conventions">mod-conformity-conventions<a class="header-anchor" href="#mod-conformity-conventions" aria-hidden="true">#</a></h3><small>skill</small></div><div class="gl-d"><p><span class="hm-t">Chez nous</span>Skill passive contenant la méthodologie de scoring, les templates de rapport de conformité, la gestion de versions des rapports et le format d'issues. Héritée par le conformity-reporter.</p><p class="gl-v">Voir <a :href="withBase('/concepts/skills')">Skills</a>.</p></div></div>
+<div class="gl-t" id="modes-de-permission"><div class="gl-k"><h3 id="modes-de-permission">Modes de permission<a class="header-anchor" href="#modes-de-permission" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Niveau d'autonomie de Claude Code, changé avec <code>Shift+Tab</code> ou <code>--permission-mode</code> : <code>default</code> (confirmation), <code>acceptEdits</code> (éditions de fichiers sans confirmation), <code>plan</code> (lecture seule, voir <a href="#plan-mode">plan mode</a>), <code>auto</code> (classifieur), <code>dontAsk</code> (refuse tout ce qui n'est pas pré-autorisé), <code>bypassPermissions</code> (aucune demande, environnements isolés uniquement).</p><p class="gl-v">Voir <a :href="withBase('/concepts/which-mechanism#quel-mode-de-permission-a-quelle-etape')">Quel mode de permission, à quelle étape ?</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/permission-modes">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="o">O<a class="header-anchor" href="#o" aria-hidden="true">#</a></h2><span class="gl-n">4 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="oauth"><div class="gl-k"><h3 id="oauth">OAuth<a class="header-anchor" href="#oauth" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Protocole d'autorisation standard. Pour un serveur MCP distant qui le gère, <code>/mcp</code> ouvre le navigateur pour se connecter ; Claude Code stocke et rafraîchit le jeton lui-même, sans qu'il apparaisse en clair dans la configuration.</p><p class="gl-v">Voir <a :href="withBase('/concepts/mcp')">MCP</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/mcp">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="opus"><div class="gl-k"><h3 id="opus">Opus<a class="header-anchor" href="#opus" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Modèle Claude haut de gamme (version actuelle : Opus 5.5, <code>claude-opus-5-5</code>, alias <code>opus</code>). Utilisé pour l'analyse complexe, le raisonnement multi-étapes et la compréhension de code non documenté. Contexte étendu jusqu'à 1M tokens selon le modèle et le fournisseur.</p></div></div>
+<div class="gl-t" id="orchestrateur"><div class="gl-k"><h3 id="orchestrateur">Orchestrateur<a class="header-anchor" href="#orchestrateur" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Session principale (ou skill launcher qui s'y exécute) qui découpe le travail, lance les subagents, contrôle leurs sorties et enchaîne les étapes. Un subagent ne peut pas lancer d'autres subagents : l'orchestration reste dans la session principale.</p><p class="gl-v">Voir <a :href="withBase('/concepts/agents')">Agents</a>.</p></div></div>
+<div class="gl-t" id="output-style"><div class="gl-k"><h3 id="output-style">Output style<a class="header-anchor" href="#output-style" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Fichier Markdown (<code class="p">.claude/output-styles/</code> ou <code class="p">~/.claude/output-styles/</code>) qui définit le rôle, le ton et le format des réponses de Claude pour toute la session. Sélection via <code>/config</code> ou le setting <code>outputStyle</code>.</p><p class="gl-v">Voir <a class="gl-x" href="https://code.claude.com/docs/en/output-styles">Output styles</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="p">P<a class="header-anchor" href="#p" aria-hidden="true">#</a></h2><span class="gl-n">5 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="skill-passive"><div class="gl-k"><h3 id="passive">Passive<a class="header-anchor" href="#passive" aria-hidden="true">#</a></h3><small>skill passive</small><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Skill de conventions avec <code class="w">user-invocable: false</code>, invisible dans le menu <code>/</code> : Claude la charge quand sa description correspond à la tâche, ou elle est préchargée dans un agent via son champ <code>skills:</code>. S'oppose au <a href="#skill-launcher">skill launcher</a>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/skills')">Skills</a>.</p></div></div>
+<div class="gl-t" id="plan-mode"><div class="gl-k"><h3 id="plan-mode">Plan mode<a class="header-anchor" href="#plan-mode" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p><a href="#modes-de-permission">Mode de permission</a> <code>plan</code> : Claude explore (lecture, commandes en lecture seule) et propose un plan à valider avant toute modification. Activable avec <code>/plan</code> ou <code>Shift+Tab</code>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/which-mechanism#quel-mode-de-permission-a-quelle-etape')">Quel mode de permission, à quelle étape ?</a>.</p></div></div>
+<div class="gl-t" id="plugin"><div class="gl-k"><h3 id="plugin">Plugin<a class="header-anchor" href="#plugin" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Package portable contenant skills, agents, hooks et/ou serveurs MCP dans un répertoire unique. Installé depuis un <a href="#marketplace">marketplace</a> via <code class="w">/plugin install &lt;nom&gt;@&lt;marketplace&gt;</code> (ou <code class="w">claude plugin install</code>). Utilise un namespace <code>plugin-name:skill-name</code> pour éviter les conflits.</p><p class="gl-v">Voir <a :href="withBase('/concepts/plugins')">Plugins</a>.</p></div></div>
+<div class="gl-t" id="plugin-eval"><div class="gl-k"><h3 id="plugin-eval">Plugin eval<a class="header-anchor" href="#plugin-eval" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Commande <code class="w">claude plugin eval</code> qui exécute un plugin sur une suite de cas de test (prompt réaliste + graders pass/fail : regex, appel d'outil, rubrique jugée par un modèle) et note les résultats. <code class="w">claude plugin eval init</code> aide à créer la suite.</p></div></div>
+<div class="gl-t" id="pretooluse-posttooluse"><div class="gl-k"><h3 id="pretooluse-posttooluse">PreToolUse / PostToolUse<a class="header-anchor" href="#pretooluse-posttooluse" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Événements de hook. PreToolUse s'exécute avant l'action et peut la bloquer ; PostToolUse s'exécute après, pour journaliser, formater ou détecter un problème (ex. une <a href="#injection-de-prompt">injection de prompt</a> dans le résultat) : il peut renvoyer un retour à Claude mais ne peut pas annuler l'action déjà faite.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="r">R<a class="header-anchor" href="#r" aria-hidden="true">#</a></h2><span class="gl-n">4 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="reference-fichier"><div class="gl-k"><h3 id="reference">Reference<a class="header-anchor" href="#reference" aria-hidden="true">#</a></h3><small>fichier</small><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Fichier de documentation détaillée associé à une skill, stocké dans <code>references/</code>. Chargé par Claude à la demande.</p></div></div>
+<div class="gl-t" id="regles-de-permission"><div class="gl-k"><h3 id="regles-de-permission">Règles de permission<a class="header-anchor" href="#regles-de-permission" aria-hidden="true">#</a></h3><small>allow / ask / deny</small><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Listes de <code>settings.json</code> sous la forme <code>Outil</code> ou <code>Outil(spécificateur)</code>, ex. <code class="w">Bash(npm run test *)</code>, <code>Edit(src/**)</code>. <code>deny</code> refuse toujours, <code>ask</code> demande confirmation, <code>allow</code> autorise sans demander ; elles sont évaluées dans l'ordre deny → ask → allow, donc un deny l'emporte toujours.</p><p class="gl-v">Voir <a :href="withBase('/concepts/settings')">Settings</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/permissions#permission-rule-syntax">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="routine"><div class="gl-k"><h3 id="routine">Routine<a class="header-anchor" href="#routine" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Configuration Claude Code enregistrée (prompt, dépôts, connecteurs) exécutée automatiquement sur l'infrastructure cloud d'Anthropic selon des déclencheurs (planification…), même ordinateur éteint. Créée via <code>/schedule</code>.</p></div></div>
+<div class="gl-t" id="rule"><div class="gl-k"><h3 id="rule">Rule<a class="header-anchor" href="#rule" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Fichier Markdown dans <code>.claude/rules/</code>. Sans <code>paths:</code> dans son frontmatter, il est chargé à chaque session comme CLAUDE.md ; avec <code>paths:</code>, son contenu n'est injecté que lorsque Claude manipule un fichier qui correspond au motif <a href="#glob">glob</a>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/rules')">Rules</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/memory">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="s">S<a class="header-anchor" href="#s" aria-hidden="true">#</a></h2><span class="gl-n">11 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="sandbox"><div class="gl-k"><h3 id="sandbox">Sandbox<a class="header-anchor" href="#sandbox" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Isolation au niveau du système d'exploitation (fichiers et réseau) des commandes Bash et de leurs sous-processus (macOS, Linux, WSL2). Configuré dans <code>settings.json</code> (<code>sandbox</code>, avec <code>allowWrite</code>, <code>denyRead</code>, <code>allowedDomains</code>…).</p><p class="gl-v">Voir <a :href="withBase('/concepts/settings#sandbox')">Settings</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/sandboxing">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="scope"><div class="gl-k"><h3 id="scope">Scope<a class="header-anchor" href="#scope" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Portée d'une configuration, c'est-à-dire le fichier où elle est écrite et qui elle concerne. Settings : <code>managed</code>, <code>user</code> (<code>~/.claude/</code>), <code>project</code> (<code>.claude/settings.json</code>, versionné), <code>local</code> (<code class="p">.claude/settings.local.json</code>, personnel). Serveurs MCP : <code>local</code> (par défaut, ce projet, privé, dans <code>~/.claude.json</code>), <code>project</code> (<code>.mcp.json</code>, partagé), <code>user</code> (tous vos projets).</p><p class="gl-v">Voir <a :href="withBase('/concepts/settings')">Settings</a>, <a :href="withBase('/concepts/mcp')">MCP</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/mcp#mcp-installation-scopes">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="sendmessage"><div class="gl-k"><h3 id="sendmessage">SendMessage<a class="header-anchor" href="#sendmessage" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Outil qui envoie un message à un autre agent (par ID ou nom), notamment pour <b>reprendre</b> un subagent terminé avec son contexte intact.</p></div></div>
+<div class="gl-t" id="settings-settings-json"><div class="gl-k"><h3 id="settings">Settings<a class="header-anchor" href="#settings" aria-hidden="true">#</a></h3><small><code>settings.json</code></small><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Fichier de configuration des permissions, sandbox, modèle et hooks. 5 niveaux : managed &gt; CLI &gt; local &gt; project &gt; user.</p><p class="gl-v">Voir <a :href="withBase('/concepts/settings')">Settings</a>.</p></div></div>
+<div class="gl-t" id="settings-local-json"><div class="gl-k"><h3 id="settings-local-json"><code>settings.local.json</code><a class="header-anchor" href="#settings-local-json" aria-hidden="true">#</a></h3><span class="gl-f gl-ctl">Contrôle</span></div><div class="gl-d"><p>Fichier de settings personnel (<code class="p">.claude/settings.local.json</code>), ignoré par git. Idéal pour les préférences personnelles (modèle, langue) sans polluer le dépôt.</p></div></div>
+<div class="gl-t" id="skill"><div class="gl-k"><h3 id="skill">Skill<a class="header-anchor" href="#skill" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Dossier dans <code>.claude/skills/&lt;nom&gt;/</code> contenant un <code>SKILL.md</code> (frontmatter + instructions) et éventuellement des fichiers de référence et scripts. Seule sa description est chargée au départ ; le contenu complet l'est quand Claude ou l'utilisateur l'invoque. Peut être <a href="#skill-passive">passive</a> (conventions) ou <a href="#skill-launcher">launcher</a> (workflow).</p><p class="gl-v">Voir <a :href="withBase('/concepts/skills')">Skills</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/skills">documentation officielle</a>.</p></div></div>
+<div class="gl-t" id="skill-md"><div class="gl-k"><h3 id="skill-md"><code>SKILL.md</code><a class="header-anchor" href="#skill-md" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Fichier d'entrée obligatoire d'une skill. Contient le frontmatter de configuration et les instructions principales.</p></div></div>
+<div class="gl-t" id="sonnet"><div class="gl-k"><h3 id="sonnet">Sonnet<a class="header-anchor" href="#sonnet" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Modèle Claude équilibré qualité/vitesse (version actuelle : Sonnet 5.5, <code>claude-sonnet-5-5</code>, alias <code>sonnet</code>). Utilisé pour l'implémentation, la planification et la review. Bon rapport coût/performance.</p></div></div>
+<div class="gl-t" id="source-unique-de-verite"><div class="gl-k"><h3 id="source-unique-de-verite">Source unique de vérité<a class="header-anchor" href="#source-unique-de-verite" aria-hidden="true">#</a></h3></div><div class="gl-d"><p><span class="hm-t">Chez nous</span>Principe selon lequel chaque information a un seul endroit de référence, évitant les duplications et contradictions : les chemins du projet sont définis dans le tableau PATHS de <a href="#claude-md">CLAUDE.md</a>, que les agents et les skills lisent par alias. Seules exceptions, énumérées dans la note du <code>CLAUDE.md</code> : les règles <code>Edit(...)</code> de <code>settings.json</code>, le <code>paths:</code> des rules et <code>STACK_DIRS</code> de <code class="p">.claude/scripts/install-stack.sh</code>, qui exigent des chemins réels.</p></div></div>
+<div class="gl-t" id="status-line"><div class="gl-k"><h3 id="status-line">Status line<a class="header-anchor" href="#status-line" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Barre personnalisable en bas de Claude Code, alimentée par un script shell qui reçoit les données de session en JSON (contexte, coût, branche git…). Configurable via <code>/statusline</code> ou le setting <code>statusLine</code>.</p></div></div>
+<div class="gl-t" id="stdio"><div class="gl-k"><h3 id="stdio">stdio<a class="header-anchor" href="#stdio" aria-hidden="true">#</a></h3><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Transport MCP local : Claude Code lance le serveur comme un processus sur la machine et dialogue avec lui par son entrée et sa sortie standard. S'oppose aux transports distants (<code>http</code>, <code>sse</code>, <code>ws</code>) où le serveur est joint par une URL.</p><p class="gl-v">Voir <a :href="withBase('/concepts/mcp')">MCP</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/mcp">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="t">T<a class="header-anchor" href="#t" aria-hidden="true">#</a></h2><span class="gl-n">2 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="tdd-test-driven-development"><div class="gl-k"><h3 id="tdd">TDD<a class="header-anchor" href="#tdd" aria-hidden="true">#</a></h3><small>Test-Driven Development</small></div><div class="gl-d"><p>Approche d'implémentation où les tests sont écrits avant le code : Red (test échoue) → Green (code passe) → Refactor.</p></div></div>
+<div class="gl-t" id="tool-search"><div class="gl-k"><h3 id="tool-search">Tool Search<a class="header-anchor" href="#tool-search" aria-hidden="true">#</a></h3><small>ToolSearch</small><span class="gl-f gl-ext">Extension</span></div><div class="gl-d"><p>Chargement différé des outils : seuls leurs noms sont chargés au départ, leur schéma complet n'est chargé qu'après appel à l'outil ToolSearch. Concerne les outils MCP (activé par défaut, <code>ENABLE_TOOL_SEARCH=false</code> pour le couper) mais aussi certains outils intégrés ; cela économise du contexte quand beaucoup d'outils sont connectés.</p><p class="gl-v">Voir <a :href="withBase('/concepts/mcp')">MCP</a> et la <a class="gl-x" href="https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search">documentation officielle</a>.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="u">U<a class="header-anchor" href="#u" aria-hidden="true">#</a></h2><span class="gl-n">1 terme</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="user-invocable"><div class="gl-k"><h3 id="user-invocable"><code>user-invocable</code><a class="header-anchor" href="#user-invocable" aria-hidden="true">#</a></h3><span class="gl-f gl-ctx">Contexte</span></div><div class="gl-d"><p>Champ frontmatter. <code>false</code> = la skill est invisible dans le menu <code>/</code>, seul Claude peut la charger.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="v">V<a class="header-anchor" href="#v" aria-hidden="true">#</a></h2><span class="gl-n">1 terme</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="versioning-rapports"><div class="gl-k"><h3 id="versioning">Versioning<a class="header-anchor" href="#versioning" aria-hidden="true">#</a></h3><small>rapports</small></div><div class="gl-d"><p><span class="hm-t">Chez nous</span>Convention de ne jamais écraser un rapport existant. Chaque nouvelle évaluation crée une version incrémentée : V1, V2, V3.</p></div></div>
+</div>
+</section>
+<section class="gl-s">
+<div class="gl-lh"><h2 id="w">W<a class="header-anchor" href="#w" aria-hidden="true">#</a></h2><span class="gl-n">2 termes</span><a class="gl-up" href="#lettres">Lettres</a></div>
+<div class="gl-ls">
+<div class="gl-t" id="workflow-dynamic-workflow"><div class="gl-k"><h3 id="workflow">Workflow<a class="header-anchor" href="#workflow" aria-hidden="true">#</a></h3><small>dynamic workflow</small></div><div class="gl-d"><p>Script JavaScript, écrit par Claude pour la tâche décrite, qui orchestre de nombreux subagents à la fois ; il s'exécute en arrière-plan pendant que la session reste disponible. Suivi via <code>/workflows</code>.</p><p class="gl-v">Voir <a :href="withBase('/concepts/which-mechanism#agent-ou-workflow')">Agent ou workflow ?</a>.</p></div></div>
+<div class="gl-t" id="worktree"><div class="gl-k"><h3 id="worktree">Worktree<a class="header-anchor" href="#worktree" aria-hidden="true">#</a></h3></div><div class="gl-d"><p>Copie de travail git isolée (<code class="w">git worktree</code>) dans laquelle Claude ou un subagent travaille sans toucher à la branche courante (champ agent <code class="w">isolation: worktree</code>). Un worktree temporaire sans changement est nettoyé automatiquement.</p></div></div>
+</div>
+</section>
+<p class="src-note">Page vérifiée avec <b>Claude Code v2.1.295</b> contre la documentation officielle le 10 octobre 2026 ; une fonctionnalité plus récente peut manquer : voir le <a href="https://code.claude.com/docs/en/changelog">journal des modifications</a>.</p>
+<nav class="pn" aria-label="Pages de la rubrique">
+<a class="nx" :href="withBase('/reference/cheatsheet')"><span>Suivant →</span><b>Cheatsheet</b></a>
+</nav>
+</main>
+<aside class="otl" aria-label="Sur cette page">
+<p class="otl-t">Sur cette page</p>
+<nav class="otl-l">
+<a class="cur" href="#a">A</a>
+<a href="#b">B</a>
+<a href="#c">C</a>
+<a href="#d">D</a>
+<a href="#e">E</a>
+<a href="#f">F</a>
+<a href="#g">G</a>
+<a href="#h">H</a>
+<a href="#i">I</a>
+<a href="#l">L</a>
+<a href="#m">M</a>
+<a href="#o">O</a>
+<a href="#p">P</a>
+<a href="#r">R</a>
+<a href="#s">S</a>
+<a href="#t">T</a>
+<a href="#u">U</a>
+<a href="#v">V</a>
+<a href="#w">W</a>
+</nav>
+</aside>
+</div>
+</div>
+<FondaSpy />
+</div>

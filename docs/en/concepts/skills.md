@@ -314,7 +314,7 @@ A passive skill stops triggering, and no message appears in the session: the war
 ---
 
 #### `WARN-006`: Conventions written in an agent's prompt {#warn-006 .warn-title}
-*Origin: experienced on this project ([Methodology — Phase 0](/en/guide/methodology#phase-0-build-the-infrastructure)).*
+*Origin: experienced on this project.*
 
 Conventions copied into an agent's body are poorly followed, and must be maintained in every agent that needs them.
 
@@ -566,7 +566,7 @@ Analyze and fix the GitHub issue: $ARGUMENTS.
 
 ## Going further
 
-- [Commands](/en/concepts/commands) and [Project commands](/en/examples/project-structure#project-commands) — the legacy format and how to move off it
+- [Commands](/en/concepts/commands) — the legacy format and how to move off it
 - <span class="chez-nous">In our project</span> skill `claude-code-skill-command-model` — classify a new workflow as a skill or a command, audit `.claude/`
 - [Official Documentation — Skills](https://code.claude.com/docs/en/skills) · [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
 - [Agent Skills Standard](https://agentskills.io) · [Format Specification](https://agentskills.io/specification) · [Anthropic Skills Examples](https://github.com/anthropics/skills)

@@ -1,29 +1,26 @@
 import DefaultTheme from 'vitepress/theme'
 import { h, onMounted } from 'vue'
 import { decorateZoomables, installZoomListener } from './zoom-viewer'
-import HomeSteps from './components/HomeSteps.vue'
 import SiteFooter from './components/SiteFooter.vue'
-import CasUsage from './components/CasUsage.vue'
-import CasUsageCard from './components/CasUsageCard.vue'
-import CasUsageCards from './components/CasUsageCards.vue'
 import Icone from './components/Icone.vue'
+import FondaNavMenu from './components/fonda/FondaNavMenu.vue'
+import FondaSpy from './components/fonda/FondaSpy.vue'
 import './custom.css'
+// Pages Concepts (nouvelle charte) : styles rattachés à .fcx, sans effet ailleurs
+import './components/fonda/fonda-concepts.css'
 
 export default {
   extends: DefaultTheme,
-  // Liens vers le wiki exemple, utilisables dans toutes les pages Markdown :
-  // <CasUsage page="…">libellé</CasUsage> en ligne (tableaux) ;
-  // <CasUsageCards><CasUsageCard page="…" title="…" desc="…" /></CasUsageCards> sous une phase ou une étape
+  // <Icone nom="…" /> utilisable dans toutes les pages Markdown
   enhanceApp({ app }) {
-    app.component('CasUsage', CasUsage)
-    app.component('CasUsageCard', CasUsageCard)
-    app.component('CasUsageCards', CasUsageCards)
     app.component('Icone', Icone)
+    // Entrée « Plugin Fonda-Code » de la barre de navigation (méga-menu)
+    app.component('FondaNavMenu', FondaNavMenu)
+    // Suivi de la section en cours dans les pages Concepts
+    app.component('FondaSpy', FondaSpy)
   },
-  // Page d'accueil : bandeau « La modernisation en 4 étapes » juste sous le hero
   // Pied de page du site (copyright), sur toutes les pages : le pied natif de VitePress est masqué dès qu'il y a une barre latérale
   Layout: () => h(DefaultTheme.Layout, null, {
-    'home-hero-after': () => h(HomeSteps),
     'layout-bottom': () => h(SiteFooter)
   }),
   setup() {

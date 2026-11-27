@@ -8,7 +8,7 @@ In 5 minutes: what Claude Code is, how it works, the building blocks that adapt 
 
 **Claude Code is a development assistant that works directly inside your project**: it reads your files, edits them, runs commands (tests, build, git…) and chains these actions until it reaches the goal you gave it. You can use it in the terminal, in VS Code / JetBrains, in the desktop app or on the web (see [Platforms](https://code.claude.com/docs/en/platforms)).
 
-This wiki explains how to **configure and equip it** for a real project, with one running example: modernising a legacy application (see [AI-Driven Methodology](/en/guide/methodology)).
+This wiki explains how to **configure and equip it** for a real project, with one running example: modernising a legacy application (see [Fonda-Code methodology](/), in French).
 
 ## How it works: the agentic loop
 
@@ -71,7 +71,7 @@ Writing "never modify `php-legacy/`" in a CLAUDE.md or a rule is an **instructio
 | [MCP](/en/concepts/mcp) | Connection to external services (GitHub, databases, internal tools…) | When Claude calls one of the server's tools | `.mcp.json` |
 | [Plugins](/en/concepts/plugins) | Installable package bundling skills, agents, hooks and MCP servers to share them across projects | Once installed and enabled | Installed with `/plugin` |
 
-To choose between two building blocks: [The essentials: which building block for which need?](/en/concepts/which-mechanism). To see where these files go: [.claude/ Architecture](/en/introduction/architecture) (typical layout) and [.claude/ Project Structure](/en/examples/project-structure) (real example).
+To choose between two building blocks: [The essentials: which building block for which need?](/en/concepts/which-mechanism). To see where these files go: [.claude/ Architecture](/en/introduction/architecture) (typical layout).
 
 ## Where configuration lives and which one wins
 
@@ -116,7 +116,7 @@ These principles drive how the modernisation project is configured. They are **c
 | New to Claude Code | [Getting Started](/en/guide/getting-started), then [The essentials: which building block for which need?](/en/concepts/which-mechanism), [CLAUDE.md](/en/concepts/claude-md) and [Permission modes](https://code.claude.com/docs/en/permission-modes) |
 | A developer configuring a project | [The essentials: which building block for which need?](/en/concepts/which-mechanism), [.claude/ Architecture](/en/introduction/architecture), [Best Practices](/en/guide/best-practices), [Skills](/en/concepts/skills), [Agents](/en/concepts/agents) |
 | A security lead or tech lead | [Settings](/en/concepts/settings), [Hooks](/en/concepts/hooks), [Pitfall catalog](/en/guide/warns) |
-| A modernisation project manager | [AI-Driven Methodology](/en/guide/methodology), then the [User Manual](/en/examples/) |
+| A modernisation project manager | [Fonda-Code methodology](/) (in French) |
 
 Unsure about a term? The [Glossary](/en/reference/glossary) defines them all. Commands and shortcuts are in the [Cheatsheet](/en/reference/cheatsheet).
 

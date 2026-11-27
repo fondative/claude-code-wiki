@@ -9,6 +9,8 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { htmlWarns } from './lib/concept-html.mjs'
+import { renderWarnsHtml } from './lib/warn-catalog-html.mjs'
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs')
 
@@ -33,7 +35,7 @@ const PAGE_NAME = {
 
 const LANG = {
   fr: {
-    dir: 'concepts', out: 'guide/warns.md', prefix: '',
+    dir: 'concepts', out: 'guide/warns.md', prefix: '', html: true, // page au format de la planche (lib/warn-catalog-html.mjs)
     originLabel: /^\*Origine\s*:\s*(.*)\*$/,
     severity: { S: 'Sécurité', F: 'Fiabilité', C: 'Coût & contexte', M: 'Maintenabilité' },
     severityHelp: {
@@ -111,13 +113,19 @@ ${counts}
 function parsePage(lang, slug) {
   const L = LANG[lang]
   const lines = readFileSync(join(DOCS, L.dir, `${slug}.md`), 'utf8').split('\n')
-  const warns = []
+  const found = []
   lines.forEach((line, i) => {
     const m = line.match(/^#### (?:⚠️ )?`WARN-(\d{3})`\s*:?\s*(.*?)\s*\{#(warn-\d{3})(?:\s+\.warn-title)?\}\s*$/)
     if (!m) return
     const [, id, title, anchor] = m
     const originLine = lines.slice(i + 1, i + 4).find((l) => L.originLabel.test(l.trim())) || ''
-    const originText = (originLine.trim().match(L.originLabel) || [, ''])[1]
+    found.push({ id, title, anchor, originText: (originLine.trim().match(L.originLabel) || [, ''])[1] })
+  })
+  // page générée depuis une planche : les WARN sont en HTML (scripts/lib/concept-html.mjs)
+  if (!found.length) htmlWarns(lines.join('\n')).forEach((w) => found.push({ id: w.id, title: w.title, titleHtml: w.titleHtml, anchor: w.anchor, originText: w.origin }))
+  if (!found.length) throw new Error(`Aucun WARN trouvé dans ${L.dir}/${slug}.md`)
+  const warns = []
+  found.forEach(({ id, title, titleHtml, anchor, originText }) => {
     // « Constaté » l'emporte ; sinon la première source citée dans la ligne Origine
     const first = L.origin
       .map(([re, label]) => ({ i: originText.search(re), label }))
@@ -128,7 +136,9 @@ function parsePage(lang, slug) {
     if (!sev) throw new Error(`Gravité manquante pour ${slug} WARN-${id} : compléter SEVERITY`)
     // Liens retirés ; « | » échappé pour ne pas casser la cellule du tableau
     const cleanTitle = title.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\|/g, '\\|')
-    warns.push({ slug, id, title: cleanTitle, anchor, origin, sev })
+    // clé d'origine pour la page HTML : constaté, règle du projet, doc officielle, bonne pratique
+    const originKey = origin === L.livedLabel ? 'lab' : ['reg', 'doc', 'bp'][L.origin.findIndex(([, label]) => label === origin)]
+    warns.push({ slug, id, title: cleanTitle, titleHtml, anchor, origin, originKey, sev })
   })
   return warns
 }
@@ -137,6 +147,12 @@ function render(lang) {
   const L = LANG[lang]
   const pages = readdirSync(join(DOCS, L.dir)).map((f) => f.replace(/\.md$/, ''))
   const all = PAGE_ORDER.filter((p) => pages.includes(p)).flatMap((p) => parsePage(lang, p))
+  if (L.html) {
+    const missing = all.filter((w) => !w.titleHtml)
+    if (missing.length) throw new Error(`Page HTML : WARN sans titre HTML (page Concepts encore en Markdown ?) : ${missing.map((w) => w.slug + ' ' + w.id).join(', ')}`)
+    writeFileSync(join(DOCS, L.out), renderWarnsHtml(all.map((w) => ({ ...w, origin: w.originKey })), PAGE_ORDER, PAGE_NAME))
+    return all.length
+  }
   // Nom de la brique devant le numéro : les numéros WARN ne sont uniques que dans une page
   const link = (w) => `[${PAGE_NAME[w.slug]} · WARN-${w.id} · ${w.title}](${L.prefix}/concepts/${w.slug}#${w.anchor})`
   const row = (w) => `| ${link(w)} | ${PAGE_NAME[w.slug]} | ${w.origin} |`

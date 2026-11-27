@@ -1,0 +1,220 @@
+/* Méthodologie Fonda-Code : versions tablette (641-900 px) et mobile (iPhone, Android, sous 640 px).
+   Même fichier pour les planches responsive (artifact) et pour le composant du wiki. */
+
+/* Tablette et mobile */
+@media (max-width: 900px) {
+  .fc .body { display: flex; flex-direction: column; }
+  .fc .ct { max-width: 100%; }
+  /* « Sur cette page » : barre de puces défilante, collée sous l'en-tête */
+  .fc .otl { order: -1; position: sticky; top: var(--vp-nav-height, 64px); z-index: 5; flex: none; min-width: 0; width: 100%;
+    padding: 8px 0; gap: 0; background: color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--div); }
+  .fc .otl > .otl-t, .fc .otl-box { display: none; }
+  .fc .otl-l { flex-direction: row; gap: 6px; overflow-x: auto; border-left: 0; padding: 0 16px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .fc .otl-l::-webkit-scrollbar { display: none; }
+  .fc .otl-l a { flex: none; white-space: nowrap; min-height: 40px; padding: 0 14px; margin: 0; border: 1px solid var(--div); border-radius: 999px;
+    font-size: 12.5px; background: var(--bg-elv); scroll-snap-align: start; }
+  .fc .otl-l a.cur { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* Parcours des commandes : les trois blocs l'un sous l'autre */
+  .fc .w3, .fc .w3h { flex-direction: column; flex-wrap: nowrap; }
+  .fc .w3-in, .fc .w3-r, .fc .w3-q { flex: none; width: 100%; min-width: 0; box-sizing: border-box; }
+  .fc .w3-join { width: 100%; height: 34px; }
+  .fc .w3-join svg { transform: rotate(90deg); height: 40px; width: 30px; }
+  .fc .w3-then { width: 100%; height: 40px; flex-direction: row; }
+  .fc .w3-then svg { transform: rotate(90deg); width: 34px; }
+  .fc .w3-cyc > .w3-ar { margin: 0 2px; }
+
+  /* Choix du parcours : sans l'indice à droite */
+  .fc .seg button::after { display: none; }
+  .fc .seg button { padding-right: 16px; }
+
+  /* Cas réels : un cas par ligne */
+  .fc #cas > .g2 { grid-template-columns: 1fr; }
+}
+
+/* Tablette seule */
+@media (min-width: 641px) and (max-width: 900px) {
+  .fc .ct { padding: 28px 32px 64px; }
+  .fc #principes .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .fc #principes .pp-c { padding: 18px; }
+  .fc .pp-c h3.pp-t { font-size: 21px; }
+  .fc .ih-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .fc .ih-cta { align-self: stretch; justify-content: center; }
+  .fc .case .g2[style] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .fc .case .g2[style] > .stat:last-child { grid-column: 1 / -1; }
+  .fc .ctas .btn { flex: 1 1 auto; justify-content: center; }
+  .fc .sock.ord { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc .sock.ord .sock-lab { grid-column: 1 / -1; padding: 8px 12px; }
+  .fc .ord .sk + .sk::before { display: none; }
+}
+
+@media (max-width: 640px) {
+  /* Mise en page : une colonne, gouttières de 16 px */
+  .fc { min-height: 0; }
+  .fc .ct { padding: 16px 16px 48px; gap: 30px; max-width: 100%; }
+  .fc .crumb { margin: 0 0 -14px; font-size: 12.5px; }
+  .fc h2 { font-size: 23px; line-height: 1.25; letter-spacing: -.02em; }
+  .fc .shd p { font-size: 14.5px; line-height: 1.6; }
+
+  /* En-tête */
+  .fc .hero { grid-template-columns: 1fr; gap: 18px; padding: 22px 18px; border-radius: 18px; }
+  .fc .hero-l { display: flex; flex-direction: column; gap: 14px; }
+  .fc .hero .chip { font-size: 11px; padding: 5px 10px; line-height: 1.35; }
+  .fc .hero h1 { font-size: 32px !important; line-height: 1.1; letter-spacing: -.03em; hyphens: none; overflow-wrap: normal; margin: 0; max-width: 7.6em; }
+  .fc .hero .sub { font-size: 18.5px; }
+  .fc .hero .one { font-size: 15px; line-height: 1.6; }
+  .fc .ctas { display: flex; flex-direction: column; gap: 8px; }
+  .fc .ctas .btn { justify-content: center; width: 100%; }
+  .fc .hero-h { padding: 14px 16px; }
+
+  /* Principes et rôles : cartes en carrousel horizontal */
+  .fc #principes .g3, .fc .rl { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin: 0 -16px; padding: 2px 16px 10px; scroll-padding: 0 16px; scrollbar-width: none; }
+  .fc #principes .g3::-webkit-scrollbar, .fc .rl::-webkit-scrollbar { display: none; }
+  .fc #principes .pp-c, .fc .rl-c { flex: 0 0 82%; scroll-snap-align: start; }
+  .fc .pp-c h3.pp-t { font-size: 21px; }
+
+  /* Chiffres clés : trois par ligne, compacts */
+  .fc .kp.kp3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .fc .kp.kp3 .stat { padding: 12px 8px; justify-content: center; text-align: center; }
+  .fc .kp.kp3 .stat .ico { display: none; }
+  .fc .kp.kp3 .stat div { align-items: center; }
+  .fc .kp.kp3 .stat b { font-size: 22px; }
+  .fc .kp.kp3 .stat span { font-size: 11.5px; }
+
+  /* Atouts : une ligne par risque, en pile */
+  .fc .vs-r { padding: 14px 16px; }
+  .fc .vs-b { flex-wrap: wrap; row-gap: 4px; }
+  .fc .vs-b span:nth-child(2) { flex: 1 1 0; min-width: 0; }
+  .fc .vs-b code { flex: 1 1 100%; padding-left: 44px; white-space: normal; }
+
+  /* Parcours des commandes : en pile, liaisons verticales */
+  .fc .w3-steps { flex-direction: column; align-items: stretch; gap: 0; }
+  .fc .w3-steps > .w3-ar { align-self: center; transform: rotate(90deg); margin: 3px 0; }
+  .fc .w3-s { flex: none; }
+  .fc .w3-cyc > span { flex: 1 1 40%; }
+  .fc .w3-cyc > .w3-ar { display: none; }
+
+  /* Choix du parcours */
+  .fc .seg { grid-template-columns: 1fr; }
+
+  /* Frise des étapes */
+  .fc .rail .tl2 > li, .fc .rail .tl2 .ph, .fc .rail .tl2 .gt { padding-left: 40px; }
+  .fc .graded .ph-h { padding: 10px 14px; }
+  .fc .graded .ph .st, .fc .st { padding: 14px; grid-template-columns: 1fr; }
+  .fc .st .tl-ar { display: none; }
+  .fc .tl-doc { padding: 14px; }
+  .fc .tl-leg { display: grid; grid-template-columns: auto 1fr; justify-items: start; gap: 8px 10px; font-size: 12.5px; }
+  .fc .tl-dh { flex-wrap: wrap; }
+  .fc .gt { justify-content: flex-start; padding: 6px 0; }
+  .fc .gt-l { display: none; }
+
+  /* Pilotage humain : la matrice pivotée, une ligne par phase (Fonda-Code, puis qui décide) */
+  .fc .mm { padding: 14px 12px; overflow: visible; }
+  .fc #humain .mm::before { content: none; }
+  .fc .mm .grid5 { grid-auto-flow: column; grid-template-rows: repeat(6, auto); grid-template-columns: 54px repeat(3, minmax(0, 1fr)); min-width: 0; width: auto;
+    gap: 8px 6px; align-items: stretch; }
+  .fc .grid5 > :nth-child(n+13):nth-child(-n+18), .fc .grid5 > :nth-child(n+25):nth-child(-n+30) { display: none; }
+  .fc .grid5 > :nth-child(-n+6) { order: 0; }
+  .fc .grid5 > :nth-child(n+31) { order: 1; }
+  .fc .grid5 > :nth-child(n+19):nth-child(-n+24) { order: 2; }
+  .fc .grid5 > :nth-child(n+7):nth-child(-n+12) { order: 3; }
+  .fc .grid5 .lb { text-align: center; padding: 0 0 2px; font-size: 11px; line-height: 1.25; align-self: end; }
+  .fc .grid5 .ph { display: flex; align-items: center; justify-content: center; padding: 6px 2px; font-size: 11px; line-height: 1.2; border-radius: 10px; }
+  .fc .grid5 .nd { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11.5px; line-height: 1.3; padding: 8px 5px; }
+  .fc .grid5 > span:nth-child(n+8):nth-child(-n+12):empty { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--div); border-radius: 10px; }
+  .fc .grid5 > span:nth-child(n+8):nth-child(-n+12):empty::before { content: '—'; color: var(--t3); font-size: 12px; }
+
+  /* Garde-fous */
+  .fc .trk { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .fc .trk::before { display: none; }
+  .fc .sock { grid-template-columns: 1fr; }
+  .fc .sock.ord { grid-template-columns: 1fr; }
+  .fc .ord .sk + .sk::before { display: none; }
+  .fc .detail { padding: 18px 16px; }
+  .fc .ctl { grid-template-columns: 1fr; gap: 4px; padding: 12px 0; }
+  .fc .ctl .by { font-size: 11.5px; overflow-wrap: anywhere; }
+
+  /* Insight Hub : capture en haut, écrans en puces défilantes */
+  .fc .ih { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; }
+  .fc .ih > *, .fc .sec { min-width: 0; }
+  .fc .ih-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; }
+  .fc .ih-list { display: flex; min-width: 0; flex-direction: row; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+  .fc .ih-list::-webkit-scrollbar { display: none; }
+  .fc .ih-list button { flex: none; width: auto; min-height: 44px; padding: 6px 12px; border-radius: 999px; }
+  .fc .ih-list button span { display: none; }
+  .fc .ih-list button b { white-space: nowrap; font-size: 13px; }
+  .fc .ih-cta { width: 100%; justify-content: center; }
+  .fc .ih-nav { width: 34px; height: 34px; }
+  .fc .ih-cap { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 12.5px; }
+  .fc .ih-g { grid-template-columns: 1fr; }
+
+  /* Preuves et cas réels */
+  .fc .dash { padding: 18px 16px; }
+  .fc .case .g2 > .stat:last-child { grid-column: 1 / -1; }
+  .fc .msg { padding: 14px; gap: 12px; font-size: 13.5px; }
+  .fc .src { font-size: 12px; }
+}
+
+/* Méthodologie v2 et Manuel : tablette et mobile */
+@media (max-width: 900px) {
+  .fc .tl-dh code { white-space: normal; overflow-wrap: anywhere; }
+  .fc .st { grid-template-columns: minmax(0, 1fr); }
+  .fc .route-r { flex-direction: column; align-items: stretch; gap: 6px; }
+  .fc .rp { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .fc .rp .n { flex-basis: 100%; }
+  .fc .route-r .arr { display: none; }
+  .fc .gate { width: auto; flex-direction: row; align-self: flex-start; gap: 8px; padding: 2px 0 2px 12px; text-align: left; }
+  .fc .hb-flow { flex-direction: column; }
+  .fc .hb-ar { transform: rotate(90deg); }
+  .fc .hb-f a { margin-left: 0; }
+  .fc .secu-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc .start, .fc .any-g { grid-template-columns: 1fr; }
+  .fc .diff { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc .doc .ct { padding: 24px 28px 56px; }
+  .fc .stp-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc .stp-g > div:nth-child(3) { border-left: 0; }
+  .fc .stp-g > div:nth-child(n+3) { border-top: 1px solid var(--div); }
+}
+@media (max-width: 640px) {
+  .fc .pp-strip .g3 { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 10px; scrollbar-width: none; }
+  .fc .pp-strip .g3::-webkit-scrollbar { display: none; }
+  .fc .pp-strip .pp-c { flex: 0 0 82%; scroll-snap-align: start; }
+  .fc .gates, .fc .diff, .fc .scope, .fc .pn, .fc .secu-g { grid-template-columns: 1fr; }
+  .fc .pn a.nx { grid-column: auto; }
+  .fc .more2 summary { flex-wrap: wrap; padding: 14px 16px; }
+  .fc .more2-b { padding: 0 12px 16px; }
+  .fc .cta-end .btn { width: 100%; justify-content: center; }
+  .fc .vg-h b { font-size: 16px; }
+  .fc .doc .ct { padding: 16px 16px 48px; }
+  .fc .dh h1 { font-size: 28px; }
+  .fc .mtabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 6px 16px; border-radius: 0; border-left: 0; border-right: 0; scrollbar-width: none; }
+  .fc .mtabs::-webkit-scrollbar { display: none; }
+  .fc .mtabs a { flex: none; }
+  .fc .stp-g { grid-template-columns: 1fr; }
+  .fc .stp-g > div { border-left: 0; border-top: 1px solid var(--div); }
+  .fc .stp-g > div:first-child { border-top: 0; }
+  .fc .ec-hd { display: none; }
+  .fc .ec-r { grid-template-columns: 1fr; gap: 6px; }
+  .fc .lex dl { grid-template-columns: 1fr; gap: 2px 0; }
+  .fc .lex dd { margin-bottom: 8px; }
+  .fc .any { padding: 16px; }
+  .fc .ec-h { flex-wrap: wrap; }
+  .fc .route { padding: 14px; }
+  .fc .more2-b { padding: 0 4px 16px; }
+  .fc .more2 .rail .tl2 > li, .fc .more2 .rail .tl2 .ph, .fc .more2 .rail .tl2 .gt { padding-left: 30px; }
+}
+
+/* Accessibilité et fluidité : toutes tailles */
+.fc [id] { scroll-margin-top: calc(var(--vp-nav-height, 64px) + 16px); }
+@media (max-width: 900px) { .fc [id] { scroll-margin-top: calc(var(--vp-nav-height, 64px) + 70px); } }
+.fc a:focus-visible, .fc button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.fc .otl-l, .fc .rl, .fc #principes .g3, .fc .ih-list { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+@media (hover: none) {
+  .fc button, .fc a { -webkit-tap-highlight-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc *, .fc *::before, .fc *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
