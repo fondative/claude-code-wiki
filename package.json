@@ -1,5 +1,5 @@
 {
-  "name": "modernize-legacy",
+  "name": "fonda-code",
   "version": "1.0.0",
   "type": "module",
   "description": "Wiki AI Coding Workflows : écosystème Claude Code et plugin Fonda-Code",
@@ -7,8 +7,8 @@
     "docs:dev": "npm run docs:generate && vitepress dev docs",
     "docs:build": "npm run docs:generate && vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "docs:sync-modernisation": "SITE_BASE=/modernize-legacy/ ./scripts/sync-example-wiki.sh ../Demos/legacy/docs exemple-fonda-code-modernisation",
-    "docs:sync-evolution": "SITE_BASE=/modernize-legacy/ ./scripts/sync-example-wiki.sh ../Demos/existant/docs exemple-fonda-code-evolution",
+    "docs:sync-modernisation": "SITE_BASE=/fonda-code/ ./scripts/sync-example-wiki.sh ../Demos/legacy/docs exemple-fonda-code-modernisation",
+    "docs:sync-evolution": "SITE_BASE=/fonda-code/ ./scripts/sync-example-wiki.sh ../Demos/existant/docs exemple-fonda-code-evolution",
     "docs:generate": "node scripts/generate-warn-catalog.mjs && node scripts/generate-checklist.mjs"
   },
   "devDependencies": {

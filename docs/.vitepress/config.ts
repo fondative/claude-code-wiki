@@ -3,8 +3,8 @@ import { withMermaid } from 'vitepress-plugin-mermaid'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-// Chemin de base du site (miroir GitHub Pages : servi sous /modernize-legacy/)
-const SITE_BASE = '/modernize-legacy/'
+// Chemin de base du site (miroir GitHub Pages : servi sous /fonda-code/, le nom du dépôt)
+const SITE_BASE = '/fonda-code/'
 
 // Démos Fonda-Code (sous-sites statiques dans public/, construits par scripts/sync-example-wiki.sh) :
 // exemple-fonda-code-modernisation (legacy migré) et exemple-fonda-code-evolution (projet qui évolue)

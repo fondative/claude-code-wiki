@@ -47,6 +47,9 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 # on préfixe ceux qui visent un dossier du site, dans les pages HTML et dans les chunks JS du routeur
 node "$WIKI_ROOT/scripts/prefix-root-links.mjs" "$TMP_DIR/site" "$BASE"
 
+# La démo s'ouvre en thème clair par défaut (le visiteur peut toujours basculer en sombre)
+node "$WIKI_ROOT/scripts/demo-light-default.mjs" "$TMP_DIR/site"
+
 rm -rf "$OUT_DIR"
 mkdir -p "$(dirname "$OUT_DIR")"
 cp -r "$TMP_DIR/site" "$OUT_DIR"
